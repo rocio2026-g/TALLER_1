@@ -1,0 +1,86 @@
+/* Contenedor principal del sidebar */
+:host { display: block; height: 100%; }
+.sidebar-wrapper { 
+  padding: 20px 12px; 
+  height: 100%;
+  overflow-y: auto;
+}
+
+/* Logo y Título de la Biblioteca */
+.brand { 
+  display: flex; 
+  align-items: center; 
+  gap: 12px; 
+  padding: 10px 16px 30px; 
+  color: white; 
+  font-size: 22px; 
+  font-weight: 700; 
+  text-decoration: none;
+  letter-spacing: 0.5px;
+}
+.brand img { 
+  width: 50px; 
+  height: 50px; 
+  object-fit: contain; 
+  filter: drop-shadow(0 4px 6px rgba(0,0,0,0.2));
+}
+
+/* Contenedor de cada Menú (Sistema, Biblioteca) */
+.caja {
+  background: #ffffff;
+  border-radius: 12px;
+  margin-bottom: 24px; /* Más espacio entre menús */
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+/* Cabecera del Menú (Donde dice "Biblioteca") */
+.caja-titulo {
+  background-color: #7e57c2; /* Un tono de morado un poco más claro y elegante */
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 600;
+  border-bottom: 1px solid #e0e0e0;
+}
+.caja-titulo i {
+  font-size: 18px;
+}
+
+/* Lista de opciones dentro del menú */
+.caja-opciones {
+  padding: 8px 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Cada enlace (Gestión Áreas, Editoriales, etc.) */
+.caja-opcion {
+  display: flex;
+  align-items: center;
+  padding: 14px 20px; /* Más espacio (aire) alrededor del texto */
+  font-size: 14px;
+  font-weight: 500;
+  color: #4a3a57; /* Color gris oscuro elegante */
+  text-decoration: none;
+  transition: all 0.25s ease-in-out;
+  border-left: 4px solid transparent; /* Preparado para el efecto activo */
+}
+
+.caja-opcion:hover {
+  background-color: #f4eef8;
+  color: #5c2092;
+  padding-left: 24px; /* Pequeña animación al pasar el mouse */
+}
+
+/* Estado ACTIVO (La página en la que estás) */
+.caja-opcion.activa {
+  background-color: #f4eef8; /* Fondo morado muy suave */
+  color: #5c2092;
+  font-weight: 700;
+  border-left: 4px solid #5c2092; /* Barra morada a la izquierda */
+}

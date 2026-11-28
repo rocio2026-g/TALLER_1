@@ -1,0 +1,81 @@
+<fieldset class="gestion">
+  <legend>Gestión Roles:</legend>
+  
+  <!-- BARRA DE FILTROS -->
+  <div class="gestion-barra">
+    <label class="campo-filtro">Filtro
+      <input type="search" placeholder="Nombre del rol..." [(ngModel)]="filtro" (keydown.enter)="filtrar()" />
+    </label>
+
+    <div class="grupo-estado" role="radiogroup">
+      <label><input type="radio" name="estado" value="activos" [(ngModel)]="estado" (change)="filtrar()" /> Activos</label>
+      <label><input type="radio" name="estado" value="bajas" [(ngModel)]="estado" (change)="filtrar()" /> Bajas</label>
+      <label><input type="radio" name="estado" value="todos" [(ngModel)]="estado" (change)="filtrar()" /> Todos</label>
+    </div>
+
+    <button type="button" class="btn-nuevo" (click)="abrirNuevo()">
+      <i class="pe-7s-plus" aria-hidden="true"></i><span>Nuevo Rol</span>
+    </button>
+  </div>
+
+  <p *ngIf="error()" class="error-message" role="alert">{{ error() }}</p>
+
+  <div class="table-scroll">
+    <table class="gestion-tabla" [class.actualizando]="cargando()">
+      <thead>
+        <tr>
+          <th class="col-nombre">Nombre del Rol</th>
+          <th>Estado</th>
+          <th>M</th>
+          <th>B</th>
+          <th>H</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let rol of listaRoles()">
+          <td class="col-nombre">{{ rol.nombre }}</td>
+          <td>
+            <i *ngIf="rol.estado === 1" class="pe-7s-like2 icono-activo" title="Activo"></i>
+            <i *ngIf="rol.estado !== 1" class="pe-7s-like2 icono-baja" title="Inactivo"></i>
+          </td>
+          <td><button type="button" class="btn-icono" title="Modificar" (click)="editar(rol)"><i class="pe-7s-note"></i></button></td>
+          <td><button type="button" class="btn-icono icono-baja" title="Dar de baja" [disabled]="rol.estado !== 1" (click)="eliminar(rol)"><i class="pe-7s-trash"></i></button></td>
+          <td><button type="button" class="btn-icono" title="Habilitar" [disabled]="rol.estado === 1" (click)="habilitar(rol)"><i class="pe-7s-refresh"></i></button></td>
+        </tr>
+        <tr *ngIf="listaRoles().length === 0 && !cargando()">
+          <td colspan="5" class="sin-dato">No hay roles registrados.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- PAGINADOR -->
+  <nav class="paginador" *ngIf="totalPaginas > 1">
+    <button type="button" [disabled]="pagina <= 1" (click)="cargar(pagina - 1)">&lt;&lt;</button>
+    <button type="button" *ngFor="let n of paginas" [class.actual]="n === pagina" (click)="cargar(n)">{{ n }}</button>
+    <button type="button" [disabled]="pagina >= totalPaginas" (click)="cargar(pagina + 1)">&gt;&gt;</button>
+  </nav>
+
+</fieldset>
+
+<!-- MODAL DE AGREGAR/MODIFICAR (Estilo PDF: Solo Nombre) -->
+<div class="overlay-dialogo" *ngIf="formItem() as f" (click)="cerrarModal()" (keydown.escape)="cerrarModal()">
+  <form class="dialogo" role="dialog" aria-modal="true" (click)="$event.stopPropagation()" (ngSubmit)="guardar()">
+    <h3 class="dialogo-titulo">{{ f.id ? 'Modificar Rol ..' : 'Adicionar Nuevo Rol ..' }}</h3>
+    <div class="dialogo-cuerpo">
+      <p *ngIf="errorModal()" class="error-message" role="alert">{{ errorModal() }}</p>
+      
+      <!-- Solo el campo Nombre -->
+      <div class="fila">
+        <label for="r-nombre">Nombre del Rol:</label>
+        <input id="r-nombre" name="nombre" maxlength="40" required [(ngModel)]="f.nombre" />
+      </div>
+    </div>
+    <div class="dialogo-botones" style="justify-content: center;">
+      <button type="submit" class="btn-primario">{{ f.id ? 'Modificar' : 'Guardar' }}</button>
+      <button type="button" class="btn-secundario" (click)="cerrarModal()">Cancelar</button>
+    </div>
+  </form>
+</div>
+
+<app-confirm-dialog *ngIf="confirmacion() as c" [mensaje]="c.mensaje" [ocupado]="procesando()" (aceptar)="aceptarConfirmacion()" (cancelar)="cancelarConfirmacion()" />

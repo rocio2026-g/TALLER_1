@@ -1,0 +1,7 @@
+<div class="sidebar-wrapper">
+  <a class="brand" routerLink="/app"><img src="/magical-golden-book-open-with-sparkling-dust-png.webp" alt=""/><span>Biblioteca</span></a>
+  <div class="caja" *ngFor="let menu of rolService.menus()">
+    <div class="caja-titulo"><i class="pe-7s-folder"></i><span class="caja-nombre">{{ menu.nombre }}</span></div>
+    <div class="caja-opciones"><a class="caja-opcion" *ngFor="let proceso of menu.procesos" [routerLink]="proceso.enlace" routerLinkActive="activa">{{ proceso.nombre }}</a></div>
+  </div>
+</div>

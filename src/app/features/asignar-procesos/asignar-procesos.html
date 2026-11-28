@@ -1,0 +1,107 @@
+<fieldset class="gestion">
+  <legend>Asignación Procesos a Menú:</legend>
+
+  <!-- CONTENEDOR DE DOS COLUMNAS -->
+  <div class="contenedor-doble">
+    
+    <!-- ==========================================
+         COLUMNA IZQUIERDA: LISTA DE MENÚS
+         ========================================== -->
+    <div class="columna">
+      <h3 class="columna-titulo">Lista de Menús</h3>
+      
+      <div class="filtro-columna">
+        <label>Filtro:</label>
+        <input type="search" placeholder="Nombre del menú..." [(ngModel)]="filtroMenu" (input)="paginaMenu = 1" />
+      </div>
+
+      <table class="tabla-lista">
+        <thead>
+          <tr>
+            <th style="width: 40px;">#</th>
+            <th>LISTA DE MENÚS</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let m of menusPaginados" 
+              [class.fila-seleccionada]="menuSeleccionado === m.codm"
+              (click)="seleccionarMenu(m.codm)"
+              style="cursor: pointer;">
+            <td>
+              <input type="radio" name="menuRadio" [checked]="menuSeleccionado === m.codm" />
+            </td>
+            <td>{{ m.nombre }}</td>
+          </tr>
+          <tr *ngIf="menusPaginados.length === 0">
+            <td colspan="2" class="sin-dato">No hay menús.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Paginador Izquierdo -->
+      <nav class="paginador-mini" *ngIf="totalPaginasMenu > 1">
+        <button type="button" [disabled]="paginaMenu <= 1" (click)="paginaMenu = paginaMenu - 1">&lt;&lt;</button>
+        <button type="button" *ngFor="let n of paginasMenu" [class.actual]="n === paginaMenu" (click)="paginaMenu = n">{{ n }}</button>
+        <button type="button" [disabled]="paginaMenu >= totalPaginasMenu" (click)="paginaMenu = paginaMenu + 1">&gt;&gt;</button>
+      </nav>
+    </div>
+
+    <!-- ==========================================
+         COLUMNA DERECHA: LISTA DE PROCESOS
+         ========================================== -->
+    <div class="columna">
+      <h3 class="columna-titulo">Lista de Procesos</h3>
+      
+      <div class="filtro-columna">
+        <label>Filtro:</label>
+        <input type="search" placeholder="Nombre del proceso..." [(ngModel)]="filtroProceso" (input)="paginaProceso = 1" />
+      </div>
+
+      <div class="radio-estado">
+        <label><input type="radio" name="filtroAsignacion" value="todos" [(ngModel)]="filtroAsignacion" (change)="paginaProceso = 1" /> Todos</label>
+        <label><input type="radio" name="filtroAsignacion" value="asignados" [(ngModel)]="filtroAsignacion" (change)="paginaProceso = 1" /> Sí asignados</label>
+        <label><input type="radio" name="filtroAsignacion" value="no-asignados" [(ngModel)]="filtroAsignacion" (change)="paginaProceso = 1" /> NO Asignados</label>
+      </div>
+
+      <table class="tabla-lista">
+        <thead>
+          <tr>
+            <th style="width: 40px;">#</th>
+            <th>LISTA DE PROCESOS</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let p of procesosPaginados">
+            <td>
+              <input type="checkbox" 
+                     [checked]="procesosAsignados().includes(p.codp)" 
+                     (change)="toggleProceso(p.codp, $event)" />
+            </td>
+            <td>{{ p.nombre }} <small style="color: #888;">({{ p.enlace }})</small></td>
+          </tr>
+          <tr *ngIf="procesosPaginados.length === 0">
+            <td colspan="2" class="sin-dato">No hay procesos.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Paginador Derecho -->
+      <nav class="paginador-mini" *ngIf="totalPaginasProceso > 1">
+        <button type="button" [disabled]="paginaProceso <= 1" (click)="paginaProceso = paginaProceso - 1">&lt;&lt;</button>
+        <button type="button" *ngFor="let n of paginasProceso" [class.actual]="n === paginaProceso" (click)="paginaProceso = n">{{ n }}</button>
+        <button type="button" [disabled]="paginaProceso >= totalPaginasProceso" (click)="paginaProceso = paginaProceso + 1">&gt;&gt;</button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- MENSAJES Y BOTÓN GUARDAR -->
+  <p *ngIf="error()" class="error-message" role="alert">{{ error() }}</p>
+  <p *ngIf="mensajeExito()" style="color: green; font-weight: bold; margin-top: 15px;">{{ mensajeExito() }}</p>
+  
+  <div style="text-align: center; margin-top: 24px;">
+    <button type="button" class="btn-primario" [disabled]="!menuSeleccionado || guardando()" (click)="guardar()">
+      {{ guardando() ? 'Guardando...' : 'Guardar Asignación' }}
+    </button>
+  </div>
+
+</fieldset>

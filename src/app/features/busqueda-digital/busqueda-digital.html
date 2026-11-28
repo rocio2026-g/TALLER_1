@@ -1,0 +1,94 @@
+<div class="contenedor-publico">
+  <div class="header-publico">
+    <h1>📚 Biblioteca Digital</h1>
+    <p>Busca ejemplares por título, autor, área, editorial o tipo</p>
+  </div>
+
+  <div class="card-busqueda">
+    <h3>Buscar Ejemplares por:</h3>
+    
+    <div class="fila">
+      <label>Título:</label>
+      <input type="text" [(ngModel)]="filtroTitulo" placeholder="Escribe el título..." (keydown.enter)="buscar()" />
+    </div>
+
+    <div class="fila">
+      <label>Autor:</label>
+      <select [(ngModel)]="filtroAutor">
+        <option [ngValue]="null">Seleccionar un Autor ...</option>
+        <option *ngFor="let a of autores()" [ngValue]="a.coda">{{ a.ap }} {{ a.am }}, {{ a.nombre }}</option>
+      </select>
+    </div>
+
+    <div class="fila">
+      <label>Áreas:</label>
+      <select [(ngModel)]="filtroArea">
+        <option [ngValue]="null">Seleccionar un Área ...</option>
+        <option *ngFor="let a of areas()" [ngValue]="a.coda">{{ a.nombre }}</option>
+      </select>
+    </div>
+
+    <div class="fila">
+      <label>Editoriales:</label>
+      <select [(ngModel)]="filtroEditorial">
+        <option [ngValue]="null">Seleccionar una Editorial ...</option>
+        <option *ngFor="let e of editoriales()" [ngValue]="e.code">{{ e.nombre }}</option>
+      </select>
+    </div>
+
+    <div class="fila">
+      <label>Tipos:</label>
+      <select [(ngModel)]="filtroTipo">
+        <option [ngValue]="null">Seleccionar un Tipo ...</option>
+        <option *ngFor="let t of tipos()" [ngValue]="t.codtipo">{{ t.nombre }}</option>
+      </select>
+    </div>
+
+    <div class="botones">
+      <button type="button" class="btn-primario" (click)="buscar()">🔍 Buscar</button>
+      <button type="button" class="btn-secundario" (click)="limpiar()">Limpiar</button>
+    </div>
+  </div>
+
+  <div class="resultados" *ngIf="buscado()">
+    <h3>Resultados de Búsqueda:</h3>
+    <p class="cantidad">{{ total }} ejemplares encontrados.</p>
+
+    <p *ngIf="error()" class="error-message">{{ error() }}</p>
+
+    <div class="lista-resultados" *ngIf="!cargando()">
+      <div class="item-resultado" *ngFor="let r of resultadosPaginados; let i = index">
+        <div class="numero">{{ (pagina - 1) * TAMANO_PAGINA + i + 1 }}</div>
+        <div class="info">
+          <h4>{{ r.titulo }}</h4>
+          <p>
+            <span class="autor">{{ r.autores[0]?.nombre || 'Autor desconocido' }}</span> | 
+            <span class="editorial">{{ r.editorial }}</span> | 
+            <span class="fecha">{{ r.fechapub || 'Sin fecha' }}</span> | 
+            <span class="area">{{ r.area }}</span> | 
+            <span class="tipo">{{ r.tipos[0]?.nombre }}</span>
+          </p>
+        </div>
+        <div class="acciones">
+          <!-- Botón para ver el documento (si es digital) -->
+          <button *ngIf="r.tipos.some(t => t.docum)" class="btn-ver" (click)="verDocumento(r)">
+            📄 Ver Digital
+          </button>
+          <span *ngIf="!r.tipos.some(t => t.docum)" class="no-digital">Solo Impreso</span>
+        </div>
+      </div>
+
+      <div *ngIf="resultados().length === 0" class="sin-dato">
+        No se encontraron ejemplares con esos filtros.
+      </div>
+    </div>
+
+    <div *ngIf="cargando()" class="sin-dato">Buscando...</div>
+
+    <nav class="paginador" *ngIf="totalPaginas > 1 && !cargando()">
+      <button type="button" [disabled]="pagina <= 1" (click)="irA(pagina - 1)">&lt;&lt;</button>
+      <button type="button" *ngFor="let n of paginas" [class.actual]="n === pagina" (click)="irA(n)">{{ n }}</button>
+      <button type="button" [disabled]="pagina >= totalPaginas" (click)="irA(pagina + 1)">&gt;&gt;</button>
+    </nav>
+  </div>
+</div>

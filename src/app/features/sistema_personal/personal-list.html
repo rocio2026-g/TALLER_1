@@ -1,0 +1,153 @@
+<fieldset class="gestion">
+  <legend>Gestión Usuarios</legend>
+
+  <div class="gestion-barra">
+    <label class="campo-filtro">Filtro
+      <input type="search" maxlength="60" placeholder="Nombre y apellidos, luego Enter" [(ngModel)]="filtro" (keydown.enter)="filtrar()" />
+    </label>
+    <label class="campo-filtro">Tipo Personal
+      <select [(ngModel)]="tipo" (change)="filtrar()">
+        <option value="T">Todos</option>
+        <option value="A">Administrativos</option>
+        <option value="P">Público</option>
+      </select>
+    </label>
+    <div class="grupo-estado" role="radiogroup" aria-label="Estado de las personas">
+      <label><input type="radio" name="estado" value="activos" [(ngModel)]="estado" (change)="filtrar()" /> Activos</label>
+      <label><input type="radio" name="estado" value="bajas" [(ngModel)]="estado" (change)="filtrar()" /> Bajas</label>
+      <label><input type="radio" name="estado" value="todos" [(ngModel)]="estado" (change)="filtrar()" /> Todos</label>
+    </div>
+    <button type="button" class="btn-nuevo" (click)="abrirNuevaPersona()"><i class="pe-7s-plus" aria-hidden="true"></i><span>Nuevo Personal</span></button>
+  </div>
+
+  <p *ngIf="error()" class="error-message" role="alert">{{ error() }}</p>
+
+  <div class="table-scroll">
+    <table class="gestion-tabla" [class.actualizando]="cargando()">
+      <thead>
+        <tr>
+          <th>Foto</th><th class="col-nombre">Apellidos y Nombres</th><th>Estado</th>
+          <th title="Modificar">M</th><th title="Dar de baja">B</th><th title="Habilitar">H</th><th title="Ver o imprimir">V</th><th title="Datos de acceso">K</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let p of resultado()?.contenido">
+          <td><img class="foto" [src]="fotoUrl(p.foto)" (error)="fotoRota($event)" alt="" /></td>
+          <td class="col-nombre">{{ apellidosNombres(p) }}</td>
+          <td>
+            <i *ngIf="p.estado === 1" class="pe-7s-like2 icono-activo" role="img" aria-label="Activo" title="Activo"></i>
+            <i *ngIf="p.estado !== 1" class="pe-7s-like2 icono-baja" role="img" aria-label="Dado de baja" title="Dado de baja"></i>
+          </td>
+          <td><button type="button" class="btn-icono" title="Modificar datos" [attr.aria-label]="'Modificar datos de ' + nombreCompleto(p)" (click)="editarPersona(p)"><i class="pe-7s-note"></i></button></td>
+          <td><button type="button" class="btn-icono icono-baja" title="Dar de baja" [attr.aria-label]="'Dar de baja a ' + nombreCompleto(p)" [disabled]="p.estado !== 1" (click)="eliminarPersona(p)"><i class="pe-7s-trash"></i></button></td>
+          <td><button type="button" class="btn-icono" title="Habilitar" [attr.aria-label]="'Habilitar a ' + nombreCompleto(p)" [disabled]="p.estado === 1" (click)="habilitarPersona(p)"><i class="pe-7s-refresh"></i></button></td>
+          <td><button type="button" class="btn-icono" title="Ver o imprimir" [attr.aria-label]="'Ver o imprimir datos de ' + nombreCompleto(p)" (click)="ficha.set(p)"><i class="pe-7s-print"></i></button></td>
+          <td>
+            <button type="button" class="btn-icono" [class.icono-activo]="p.usuario" [class.icono-baja]="!p.usuario" [disabled]="p.estado !== 1"
+              [title]="p.usuario ? 'Tiene clave de acceso: modificar' : 'Sin clave de acceso: asignar'"
+              [attr.aria-label]="(p.usuario ? 'Modificar datos de acceso de ' : 'Asignar datos de acceso a ') + nombreCompleto(p)" (click)="abrirAcceso(p)">
+              <i [class]="p.usuario ? 'pe-7s-lock' : 'pe-7s-unlock'"></i>
+            </button>
+          </td>
+        </tr>
+        <tr *ngIf="resultado() && !resultado()!.contenido.length"><td colspan="8" class="sin-dato">No hay personas que coincidan con el filtro.</td></tr>
+        <tr *ngIf="!resultado() && cargando()"><td colspan="8" class="sin-dato">Cargando personas...</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <nav class="paginador" aria-label="Páginas" *ngIf="resultado() as r">
+    <button type="button" aria-label="Página anterior" [disabled]="pagina <= 1" (click)="cargar(pagina - 1)">&lt;&lt;</button>
+    <button type="button" *ngFor="let n of paginas" [class.actual]="n === pagina" [attr.aria-current]="n === pagina ? 'page' : null" (click)="cargar(n)">{{ n }}</button>
+    <button type="button" aria-label="Página siguiente" [disabled]="pagina >= r.paginas" (click)="cargar(pagina + 1)">&gt;&gt;</button>
+    <span class="paginador-total">{{ r.total }} {{ r.total === 1 ? 'registro' : 'registros' }}</span>
+  </nav>
+</fieldset>
+
+
+<div class="overlay-dialogo" *ngIf="formPersona() as f" (click)="cerrarPersona()" (keydown.escape)="cerrarPersona()">
+  <form class="dialogo" role="dialog" aria-modal="true" aria-labelledby="titulo-persona" (click)="$event.stopPropagation()" (ngSubmit)="guardarPersona()">
+    <h3 id="titulo-persona" class="dialogo-titulo">{{ codperEnEdicion ? 'Modificar Datos de la Persona' : 'Adicionar Nueva Persona' }}</h3>
+    <div class="dialogo-cuerpo">
+      <p *ngIf="errorModal()" class="error-message" role="alert">{{ errorModal() }}</p>
+      <div class="fila"><label for="p-ci">Cédula</label><input id="p-ci" name="ci" type="number" min="1" max="2147483647" [(ngModel)]="f.ci" /></div>
+      <div class="fila"><label for="p-nombre">Nombre</label><input id="p-nombre" name="nombre" maxlength="60" required [(ngModel)]="f.nombre" /></div>
+      <div class="fila"><label for="p-ap">Ap. Paterno</label><input id="p-ap" name="ap" maxlength="40" [(ngModel)]="f.ap" /></div>
+      <div class="fila"><label for="p-am">Ap. Materno</label><input id="p-am" name="am" maxlength="40" [(ngModel)]="f.am" /></div>
+      <div class="fila" role="radiogroup" aria-labelledby="p-genero"><span id="p-genero">Género</span>
+        <span class="opciones">
+          <label><input type="radio" name="genero" value="M" [(ngModel)]="f.genero" /> Masculino</label>
+          <label><input type="radio" name="genero" value="F" [(ngModel)]="f.genero" /> Femenino</label>
+        </span>
+      </div>
+      <div class="fila"><label for="p-tipo">Tipo Personal</label>
+        <select id="p-tipo" name="tipoper" [(ngModel)]="f.tipoper"><option value="A">Administrativo</option><option value="P">Público</option></select>
+      </div>
+      <div class="fila"><label for="p-foto">Foto</label>
+        <span class="archivo">
+          <input id="p-foto" type="text" readonly placeholder="Foto por defecto" [value]="fotoNueva?.name ?? fotoActual" (click)="fotoInput.click()" />
+          <button type="button" class="btn-examinar" (click)="fotoInput.click()">Examinar</button>
+          <input #fotoInput type="file" accept="image/png,image/jpeg" hidden (change)="elegirFoto($event)" />
+        </span>
+      </div>
+      <div class="telefonos">
+        <div class="telefonos-titulo">Número Telefónico</div>
+        <div class="telefono" *ngFor="let tel of f.telefonos; let i = index; trackBy: porIndice">
+          <button *ngIf="i === 0" type="button" class="btn-icono" title="Agregar otro teléfono" aria-label="Agregar otro teléfono" [disabled]="f.telefonos.length >= 10" (click)="agregarTelefono()"><i class="pe-7s-plus"></i></button>
+          <button *ngIf="i > 0" type="button" class="btn-icono icono-baja" title="Quitar teléfono" [attr.aria-label]="'Quitar teléfono ' + (i + 1)" (click)="quitarTelefono(i)"><i class="pe-7s-close"></i></button>
+          <input type="tel" maxlength="20" [name]="'tel' + i" [attr.aria-label]="'Teléfono ' + (i + 1)" [ngModel]="tel" (ngModelChange)="cambiarTelefono(i, $event)" />
+        </div>
+      </div>
+    </div>
+    <div class="dialogo-botones">
+      <button type="submit" class="btn-primario">{{ codperEnEdicion ? 'Modificar' : 'Guardar' }}</button>
+      <button type="button" class="btn-secundario" (click)="cerrarPersona()">Cancelar</button>
+    </div>
+  </form>
+</div>
+
+
+<div class="overlay-dialogo" *ngIf="formAcceso() as a" (click)="cerrarAcceso()" (keydown.escape)="cerrarAcceso()">
+  <form class="dialogo dialogo-acceso" role="dialog" aria-modal="true" aria-labelledby="titulo-acceso" (click)="$event.stopPropagation()" (ngSubmit)="guardarAcceso()">
+    <h3 id="titulo-acceso" class="dialogo-titulo">{{ a.nuevo ? 'Asignar Datos de Acceso' : 'Modificar Datos de Acceso' }}</h3>
+    <div class="dialogo-cuerpo">
+      <p *ngIf="errorModal()" class="error-message" role="alert">{{ errorModal() }}</p>
+      <p class="persona-acceso">{{ nombreCompleto(a.persona) }}</p>
+      <div class="fila"><label for="a-login">Nombre del Usuario</label><input id="a-login" name="login" maxlength="15" autocomplete="off" [disabled]="!a.nuevo" [(ngModel)]="a.login" /></div>
+      <div class="fila"><label for="a-pass">Password</label><input id="a-pass" name="passwd" type="password" maxlength="72" autocomplete="new-password" [(ngModel)]="a.passwd" /></div>
+      <div class="fila"><label for="a-rep">Repetir Password</label><input id="a-rep" name="repetir" type="password" maxlength="72" autocomplete="new-password" [(ngModel)]="a.repetir" /></div>
+    </div>
+    <div class="dialogo-botones">
+      <button type="submit" class="btn-primario">{{ a.nuevo ? 'Guardar' : 'Modificar' }}</button>
+      <button type="button" class="btn-secundario" (click)="cerrarAcceso()">Cancelar</button>
+    </div>
+  </form>
+</div>
+
+<!-- Ícono V: ver o imprimir los datos completos -->
+<div class="overlay-dialogo" *ngIf="ficha() as p" (click)="ficha.set(null)" (keydown.escape)="ficha.set(null)">
+  <div class="dialogo imprimible" role="dialog" aria-modal="true" aria-labelledby="titulo-ficha" (click)="$event.stopPropagation()">
+    <h3 id="titulo-ficha" class="dialogo-titulo">Datos de la Persona</h3>
+    <div class="dialogo-cuerpo ficha">
+      <img class="ficha-foto" [src]="fotoUrl(p.foto)" (error)="fotoRota($event)" alt="Foto de la persona" />
+      <dl>
+        <dt>Cédula</dt><dd>{{ p.ci ?? 'Sin registrar' }}</dd>
+        <dt>Nombre</dt><dd>{{ p.nombre }}</dd>
+        <dt>Ap. Paterno</dt><dd>{{ p.ap || '—' }}</dd>
+        <dt>Ap. Materno</dt><dd>{{ p.am || '—' }}</dd>
+        <dt>Género</dt><dd>{{ p.genero === 'F' ? 'Femenino' : 'Masculino' }}</dd>
+        <dt>Tipo Personal</dt><dd>{{ p.tipoper === 'A' ? 'Administrativo' : 'Público' }}</dd>
+        <dt>Estado</dt><dd>{{ p.estado === 1 ? 'Activo' : 'Dado de baja' }}</dd>
+        <dt>Teléfonos</dt><dd>{{ p.telefonos?.length ? p.telefonos!.join(', ') : 'Sin registrar' }}</dd>
+        <dt>Usuario</dt><dd>{{ p.usuario?.login || 'Sin datos de acceso' }}</dd>
+        <dt *ngIf="p.usuario">Roles</dt><dd *ngIf="p.usuario">{{ rolesDe(p) }}</dd>
+      </dl>
+    </div>
+    <div class="dialogo-botones no-imprimir">
+      <button type="button" class="btn-primario" (click)="imprimir()">Imprimir</button>
+      <button type="button" class="btn-secundario" (click)="ficha.set(null)">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<app-confirm-dialog *ngIf="confirmacion() as c" [mensaje]="c.mensaje" [ocupado]="procesando()" (aceptar)="aceptarConfirmacion()" (cancelar)="cancelarConfirmacion()" />

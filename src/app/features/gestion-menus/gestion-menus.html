@@ -1,0 +1,79 @@
+<fieldset class="gestion">
+  <legend>Gestión Menús:</legend>
+  
+  <div class="gestion-barra">
+    <label class="campo-filtro">Filtro
+      <input type="search" placeholder="Nombre del menú..." [(ngModel)]="filtro" (keydown.enter)="filtrar()" />
+    </label>
+
+    <div class="grupo-estado" role="radiogroup">
+      <label><input type="radio" name="estado" value="activos" [(ngModel)]="estado" (change)="filtrar()" /> Activos</label>
+      <label><input type="radio" name="estado" value="bajas" [(ngModel)]="estado" (change)="filtrar()" /> Bajas</label>
+      <label><input type="radio" name="estado" value="todos" [(ngModel)]="estado" (change)="filtrar()" /> Todos</label>
+    </div>
+
+    <button type="button" class="btn-nuevo" (click)="abrirNuevo()">
+      <i class="pe-7s-plus" aria-hidden="true"></i><span>Nuevo Menú</span>
+    </button>
+  </div>
+
+  <p *ngIf="error()" class="error-message" role="alert">{{ error() }}</p>
+
+  <div class="table-scroll">
+    <table class="gestion-tabla" [class.actualizando]="cargando()">
+      <thead>
+        <tr>
+          <th class="col-nombre">Nombre del Menú</th>
+          <th>Estado</th>
+          <th>M</th>
+          <th>B</th>
+          <th>H</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let menu of listaMenus()">
+          <td class="col-nombre">{{ menu.nombre }}</td>
+          <td>
+            <i *ngIf="menu.estado === 1" class="pe-7s-like2 icono-activo" title="Activo"></i>
+            <i *ngIf="menu.estado !== 1" class="pe-7s-like2 icono-baja" title="Inactivo"></i>
+          </td>
+          <td><button type="button" class="btn-icono" title="Modificar" (click)="editar(menu)"><i class="pe-7s-note"></i></button></td>
+          <td><button type="button" class="btn-icono icono-baja" title="Dar de baja" [disabled]="menu.estado !== 1" (click)="eliminar(menu)"><i class="pe-7s-trash"></i></button></td>
+          <td><button type="button" class="btn-icono" title="Habilitar" [disabled]="menu.estado === 1" (click)="habilitar(menu)"><i class="pe-7s-refresh"></i></button></td>
+        </tr>
+        <tr *ngIf="listaMenus().length === 0 && !cargando()">
+          <td colspan="5" class="sin-dato">No hay menús registrados.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <nav class="paginador" *ngIf="totalPaginas > 1">
+    <button type="button" [disabled]="pagina <= 1" (click)="cargar(pagina - 1)">&lt;&lt;</button>
+    <button type="button" *ngFor="let n of paginas" [class.actual]="n === pagina" (click)="cargar(n)">{{ n }}</button>
+    <button type="button" [disabled]="pagina >= totalPaginas" (click)="cargar(pagina + 1)">&gt;&gt;</button>
+  </nav>
+
+</fieldset>
+
+<!-- MODAL -->
+<div class="overlay-dialogo" *ngIf="formItem() as f" (click)="cerrarModal()" (keydown.escape)="cerrarModal()">
+  <form class="dialogo" role="dialog" aria-modal="true" (click)="$event.stopPropagation()" (ngSubmit)="guardar()">
+    <h3 class="dialogo-titulo">{{ f.id ? 'Modificar Menú ..' : 'Adicionar Nuevo Menú ..' }}</h3>
+    <div class="dialogo-cuerpo">
+      <p *ngIf="errorModal()" class="error-message" role="alert">{{ errorModal() }}</p>
+      
+      <div class="fila" style="justify-content: center;">
+        <label for="m-nombre" style="width: auto; margin-right: 10px;">Nombre del Menú:</label>
+        <input id="m-nombre" name="nombre" maxlength="40" required [(ngModel)]="f.nombre" style="flex: none; width: 200px;" />
+      </div>
+    </div>
+    
+    <div class="dialogo-botones" style="justify-content: center; gap: 20px;">
+      <button type="submit" class="btn-primario">{{ f.id ? 'Modificar' : 'Guardar' }}</button>
+      <button type="button" class="btn-secundario" (click)="cerrarModal()">Cancelar</button>
+    </div>
+  </form>
+</div>
+
+<app-confirm-dialog *ngIf="confirmacion() as c" [mensaje]="c.mensaje" [ocupado]="procesando()" (aceptar)="aceptarConfirmacion()" (cancelar)="cancelarConfirmacion()" />

@@ -1,0 +1,102 @@
+<fieldset class="gestion">
+  <legend>Asignación Menús a Rol:</legend>
+
+  <div class="contenedor-doble">
+    
+    <!-- COLUMNA IZQUIERDA: LISTA DE ROLES -->
+    <div class="columna">
+      <h3 class="columna-titulo">Lista de Roles</h3>
+      
+      <div class="filtro-columna">
+        <label>Filtro:</label>
+        <input type="search" placeholder="Nombre del rol..." [(ngModel)]="filtroRol" (input)="paginaRol = 1" />
+      </div>
+
+      <table class="tabla-lista">
+        <thead>
+          <tr>
+            <th style="width: 40px;">#</th>
+            <th>LISTA DE ROLES</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let r of rolesPaginados" 
+              [class.fila-seleccionada]="rolSeleccionado === r.codr"
+              (click)="seleccionarRol(r.codr)"
+              style="cursor: pointer;">
+            <td>
+              <input type="radio" name="rolRadio" [checked]="rolSeleccionado === r.codr" />
+            </td>
+            <td>{{ r.nombre }}</td>
+          </tr>
+          <tr *ngIf="rolesPaginados.length === 0">
+            <td colspan="2" class="sin-dato">No hay roles.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Paginador Izquierdo -->
+      <nav class="paginador-mini" *ngIf="totalPaginasRol > 1">
+        <button type="button" [disabled]="paginaRol <= 1" (click)="paginaRol = paginaRol - 1">&lt;&lt;</button>
+        <button type="button" *ngFor="let n of paginasRol" [class.actual]="n === paginaRol" (click)="paginaRol = n">{{ n }}</button>
+        <button type="button" [disabled]="paginaRol >= totalPaginasRol" (click)="paginaRol = paginaRol + 1">&gt;&gt;</button>
+      </nav>
+    </div>
+
+    <!-- COLUMNA DERECHA: LISTA DE MENÚS -->
+    <div class="columna">
+      <h3 class="columna-titulo">Lista de Menús</h3>
+      
+      <div class="filtro-columna">
+        <label>Filtro:</label>
+        <input type="search" placeholder="Nombre del menú..." [(ngModel)]="filtroMenu" (input)="paginaMenu = 1" />
+      </div>
+
+      <div class="radio-estado">
+        <label><input type="radio" name="filtroAsignacion" value="todos" [(ngModel)]="filtroAsignacion" (change)="paginaMenu = 1" /> Todos</label>
+        <label><input type="radio" name="filtroAsignacion" value="asignados" [(ngModel)]="filtroAsignacion" (change)="paginaMenu = 1" /> Sí asignados</label>
+        <label><input type="radio" name="filtroAsignacion" value="no-asignados" [(ngModel)]="filtroAsignacion" (change)="paginaMenu = 1" /> NO Asignados</label>
+      </div>
+
+      <table class="tabla-lista">
+        <thead>
+          <tr>
+            <th style="width: 40px;">#</th>
+            <th>LISTA DE MENÚS</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let m of menusPaginados">
+            <td>
+              <input type="checkbox" 
+                     [checked]="menusAsignados().includes(m.codm)" 
+                     (change)="toggleMenu(m.codm, $event)" />
+            </td>
+            <td>{{ m.nombre }}</td>
+          </tr>
+          <tr *ngIf="menusPaginados.length === 0">
+            <td colspan="2" class="sin-dato">No hay menús.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Paginador Derecho -->
+      <nav class="paginador-mini" *ngIf="totalPaginasMenu > 1">
+        <button type="button" [disabled]="paginaMenu <= 1" (click)="paginaMenu = paginaMenu - 1">&lt;&lt;</button>
+        <button type="button" *ngFor="let n of paginasMenu" [class.actual]="n === paginaMenu" (click)="paginaMenu = n">{{ n }}</button>
+        <button type="button" [disabled]="paginaMenu >= totalPaginasMenu" (click)="paginaMenu = paginaMenu + 1">&gt;&gt;</button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- MENSAJES Y BOTÓN GUARDAR -->
+  <p *ngIf="error()" class="error-message" role="alert">{{ error() }}</p>
+  <p *ngIf="mensajeExito()" style="color: green; font-weight: bold; margin-top: 15px;">{{ mensajeExito() }}</p>
+  
+  <div style="text-align: center; margin-top: 24px;">
+    <button type="button" class="btn-primario" [disabled]="!rolSeleccionado || guardando()" (click)="guardar()">
+      {{ guardando() ? 'Guardando...' : 'Guardar Asignación' }}
+    </button>
+  </div>
+
+</fieldset>

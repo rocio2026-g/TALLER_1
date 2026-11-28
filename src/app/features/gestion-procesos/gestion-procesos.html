@@ -1,0 +1,76 @@
+<fieldset class="gestion">
+  <legend>Gestión de Procesos</legend>
+  
+  <div class="gestion-barra">
+    <button type="button" class="btn-nuevo" (click)="abrirNuevo()">
+      <i class="pe-7s-plus" aria-hidden="true"></i><span>Nuevo Proceso</span>
+    </button>
+  </div>
+
+  <p *ngIf="error()" class="error-message" role="alert">{{ error() }}</p>
+
+  <div class="table-scroll">
+    <table class="gestion-tabla" [class.actualizando]="cargando()">
+      <thead>
+        <tr>
+          <th>Código</th>
+          <th class="col-nombre">Nombre del Proceso</th>
+          <th>Enlace</th>
+          <th>Estado</th>
+          <th>M</th>
+          <th>B</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let i of lista()">
+          <td>{{ i.codp }}</td>
+          <td class="col-nombre">{{ i.nombre }}</td>
+          <td><code>{{ i.enlace }}</code></td>
+          <td>
+            <i *ngIf="i.estado === 1" class="pe-7s-like2 icono-activo" title="Activo"></i>
+            <i *ngIf="i.estado !== 1" class="pe-7s-like2 icono-baja" title="Inactivo"></i>
+          </td>
+          <td><button type="button" class="btn-icono" title="Modificar" (click)="editar(i)"><i class="pe-7s-note"></i></button></td>
+          <td><button type="button" class="btn-icono icono-baja" title="Eliminar" (click)="eliminar(i)"><i class="pe-7s-trash"></i></button></td>
+        </tr>
+        <tr *ngIf="lista().length === 0 && !cargando()">
+          <td colspan="6" class="sin-dato">No hay procesos registrados.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</fieldset>
+
+<!-- Modal -->
+<div class="overlay-dialogo" *ngIf="formItem() as f" (click)="cerrarModal()" (keydown.escape)="cerrarModal()">
+  <form class="dialogo" role="dialog" aria-modal="true" (click)="$event.stopPropagation()" (ngSubmit)="guardar()">
+    <h3 class="dialogo-titulo">{{ f.id ? 'Modificar Proceso' : 'Adicionar Proceso' }}</h3>
+    <div class="dialogo-cuerpo">
+      <p *ngIf="errorModal()" class="error-message" role="alert">{{ errorModal() }}</p>
+      
+      <div class="fila">
+        <label for="p-nombre">Nombre</label>
+        <input id="p-nombre" name="nombre" maxlength="40" required [(ngModel)]="f.nombre" />
+      </div>
+
+      <div class="fila">
+        <label for="p-enlace">Enlace (URL)</label>
+        <input id="p-enlace" name="enlace" maxlength="60" required [(ngModel)]="f.enlace" placeholder="Ej: /app/areas" />
+      </div>
+      
+      <div class="fila">
+        <label for="p-estado">Estado</label>
+        <select id="p-estado" name="estado" [(ngModel)]="f.estado">
+          <option [ngValue]="1">Activo</option>
+          <option [ngValue]="0">Inactivo</option>
+        </select>
+      </div>
+    </div>
+    <div class="dialogo-botones">
+      <button type="submit" class="btn-primario">{{ f.id ? 'Modificar' : 'Guardar' }}</button>
+      <button type="button" class="btn-secundario" (click)="cerrarModal()">Cancelar</button>
+    </div>
+  </form>
+</div>
+
+<app-confirm-dialog *ngIf="confirmacion() as c" [mensaje]="c.mensaje" [ocupado]="procesando()" (aceptar)="aceptarConfirmacion()" (cancelar)="cancelarConfirmacion()" />

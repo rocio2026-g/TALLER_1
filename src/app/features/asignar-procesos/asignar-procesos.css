@@ -1,0 +1,214 @@
+/* =========================================
+   CONTENEDOR PRINCIPAL
+   ========================================= */
+.gestion { 
+  background-color: #ffffff; 
+  border: 1px solid #e5e7eb; 
+  border-radius: 12px; 
+  padding: 24px; 
+  margin: 0;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+
+.gestion > legend { 
+  font-size: 20px; 
+  font-weight: 600; 
+  color: #321e42; 
+  margin-bottom: 20px;
+  padding: 0;
+  border-bottom: none;
+  width: auto;
+  float: none;
+}
+
+/* =========================================
+   CONTENEDOR DE DOS COLUMNAS
+   ========================================= */
+.contenedor-doble {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.columna {
+  flex: 1;
+  min-width: 300px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 16px;
+  background: #fcfcfc;
+}
+
+.columna-titulo {
+  font-size: 16px;
+  font-weight: 700;
+  color: #321e42;
+  text-align: center;
+  margin-top: 0;
+  margin-bottom: 16px;
+}
+
+/* =========================================
+   FILTROS
+   ========================================= */
+.filtro-columna {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.filtro-columna label {
+  font-size: 13px;
+  font-weight: 500;
+  color: #4a3a57;
+  margin: 0;
+}
+
+.filtro-columna input {
+  flex: 1;
+  padding: 8px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 14px;
+  outline: none;
+}
+
+.filtro-columna input:focus {
+  border-color: #7c3aed;
+}
+
+.radio-estado {
+  display: flex;
+  gap: 12px;
+  font-size: 13px;
+  color: #4a3a57;
+  margin-bottom: 12px;
+}
+
+.radio-estado label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+/* =========================================
+   TABLA DE LISTA
+   ========================================= */
+.tabla-lista {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.tabla-lista th {
+  background-color: #f4eef8;
+  color: #321e42;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 10px;
+  text-align: left;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.tabla-lista td {
+  padding: 10px;
+  font-size: 14px;
+  color: #374151;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.tabla-lista tbody tr:hover {
+  background-color: #f9fafb;
+}
+
+.fila-seleccionada {
+  background-color: #f4eef8 !important;
+  font-weight: 600;
+}
+
+/* =========================================
+   PAGINADOR MINI
+   ========================================= */
+.paginador-mini {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  margin-top: 12px;
+}
+
+.paginador-mini button {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-size: 14px;
+  color: #333;
+  min-width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+}
+
+.paginador-mini button:hover:not(:disabled) {
+  background-color: #f3f4f6;
+}
+
+.paginador-mini button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.paginador-mini .actual {
+  background: #5c2092;
+  color: #ffffff;
+  font-weight: bold;
+}
+
+/* =========================================
+   BOTÓN GUARDAR
+   ========================================= */
+.btn-primario {
+  background-color: #5c2092;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  padding: 12px 32px;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.btn-primario:hover {
+  background-color: #4a1a75;
+}
+.btn-primario:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* =========================================
+   MENSAJES
+   ========================================= */
+.error-message {
+  background-color: #fef2f2;
+  color: #b91c1c;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid #f87171;
+  font-size: 14px;
+  margin-top: 16px;
+}
+
+.sin-dato {
+  padding: 24px 8px !important;
+  text-align: center;
+  color: #6b7280;
+  font-style: italic;
+}

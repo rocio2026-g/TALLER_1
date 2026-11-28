@@ -1,0 +1,86 @@
+
+<fieldset class="gestion">
+  <legend>Gestión Autores :</legend>
+  <div class="gestion-barra">
+    <label class="campo-filtro">Filtro:
+      <input type="search" maxlength="60" placeholder="Apellidos y Nombres" [(ngModel)]="filtro" (keydown.enter)="filtrar()" />
+    </label>
+    <div class="grupo-estado" role="radiogroup">
+      <label><input type="radio" name="estado" value="activos" [(ngModel)]="estado" (change)="filtrar()" /> Activos</label>
+      <label><input type="radio" name="estado" value="bajas" [(ngModel)]="estado" (change)="filtrar()" /> Bajas</label>
+      <label><input type="radio" name="estado" value="todos" [(ngModel)]="estado" (change)="filtrar()" /> Todos</label>
+    </div>
+    <button type="button" class="btn-nuevo" (click)="abrirNuevo()">
+      <i class="pe-7s-plus" aria-hidden="true"></i><span>Nuevo Autor</span>
+    </button>
+  </div>
+
+  <p *ngIf="error()" class="error-message">{{ error() }}</p>
+
+  <div class="table-scroll">
+    <table class="gestion-tabla" [class.actualizando]="cargando()">
+      <thead>
+        <tr>
+          <th class="col-nombre">Apellidos y Nombres</th>
+          <th>Estado</th>
+          <th>M</th>
+          <th>B</th>
+          <th>H</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let i of resultado()?.contenido">
+          <td class="col-nombre">{{ apellidosNombres(i) }}</td>
+          <td>
+            <i *ngIf="i.estado === 1" class="pe-7s-like2 icono-activo"></i>
+            <i *ngIf="i.estado !== 1" class="pe-7s-like2 icono-baja"></i>
+          </td>
+          <td><button type="button" class="btn-icono" (click)="editar(i)"><i class="pe-7s-note"></i></button></td>
+          <td><button type="button" class="btn-icono icono-baja" [disabled]="i.estado !== 1" (click)="eliminar(i)"><i class="pe-7s-trash"></i></button></td>
+          <td><button type="button" class="btn-icono" [disabled]="i.estado === 1" (click)="habilitar(i)"><i class="pe-7s-refresh"></i></button></td>
+        </tr>
+        <tr *ngIf="resultado() && !resultado()!.contenido.length">
+          <td colspan="5" class="sin-dato">No hay autores registrados.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <nav class="paginador" *ngIf="resultado() as r">
+    <button type="button" [disabled]="pagina <= 1" (click)="cargar(pagina - 1)">&lt;&lt;</button>
+    <button type="button" *ngFor="let n of paginas" [class.actual]="n === pagina" (click)="cargar(n)">{{ n }}</button>
+    <button type="button" [disabled]="pagina >= r.paginas" (click)="cargar(pagina + 1)">&gt;&gt;</button>
+    <span class="paginador-total">{{ r.total }} registros</span>
+  </nav>
+</fieldset>
+
+<div class="overlay-dialogo" *ngIf="formItem() as f" (click)="cerrarModal()">
+  <form class="dialogo" (click)="$event.stopPropagation()" (ngSubmit)="guardar()">
+    <h3 class="dialogo-titulo">{{ f.id ? 'Modificar Autor..' : 'Adicionar Autor..' }}</h3>
+    <div class="dialogo-cuerpo">
+      <p *ngIf="errorModal()" class="error-message">{{ errorModal() }}</p>
+      <div class="fila"><label>Nombre:</label><input name="nombre" required [(ngModel)]="f.nombre" /></div>
+      <div class="fila"><label>Ap. Paterno:</label><input name="ap" [(ngModel)]="f.ap" /></div>
+      <div class="fila"><label>Ap. Materno:</label><input name="am" [(ngModel)]="f.am" /></div>
+      <div class="fila">
+        <label>Género:</label>
+        <select name="genero" [(ngModel)]="f.genero" style="flex: 1; padding: 10px; border-radius: 8px; border: 1px solid #d1d5db;">
+          <option value="M">Masculino</option>
+          <option value="F">Femenino</option>
+        </select>
+      </div>
+    </div>
+    <div class="dialogo-botones">
+      <button type="submit" class="btn-primario">{{ f.id ? 'Modificar' : 'Guardar' }}</button>
+      <button type="button" class="btn-secundario" (click)="cerrarModal()">Cancelar</button>
+    </div>
+  </form>
+</div>
+<app-confirm-dialog *ngIf="confirmacion() as c" [mensaje]="c.mensaje" [ocupado]="procesando()" (aceptar)="aceptarConfirmacion()" (cancelar)="cancelarConfirmacion()" />
+
+
+
+<!-- Alerta de Éxito -->
+<div class="toast-exito" *ngIf="mensajeExito()">
+  <i class="pe-7s-check"></i> {{ mensajeExito() }}
+</div>

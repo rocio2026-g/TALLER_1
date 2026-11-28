@@ -1,0 +1,13 @@
+<h1>Gestión de bibliotecas</h1>
+<ng-container *ngIf="auth.session(); else invitado">
+  <p>Selecciona un rol para ver sus opciones.</p>
+  <div class="cajas-grid">
+    <div class="caja" *ngFor="let caja of rolService.menus()">
+      <div class="caja-header"><span class="caja-logo"><i class="pe-7s-folder"></i></span><span class="caja-nombre">{{ caja.nombre }}</span></div>
+      <ul class="caja-opciones"><li *ngFor="let op of caja.procesos"><a [routerLink]="op.enlace">{{ op.nombre }}</a></li></ul>
+    </div>
+  </div>
+  <p *ngIf="rolService.rol() && !rolService.menus().length">Este rol no tiene menús asignados.</p>
+  <p *ngIf="!auth.session()?.roles?.length">Tu cuenta no tiene roles activos. Solicita una asignación al administrador.</p>
+</ng-container>
+<ng-template #invitado><p>Bienvenido. Usa el botón de usuario para conectarte al sistema.</p></ng-template>

@@ -1,0 +1,131 @@
+<fieldset class="gestion">
+  <legend>Gestión Áreas :</legend>
+  
+  <div class="gestion-barra">
+    <label class="campo-filtro">Filtro:
+      <input type="search" maxlength="60" placeholder="Nombre del área" [(ngModel)]="filtro" (keydown.enter)="filtrar()" />
+    </label>
+    
+    <div class="grupo-estado" role="radiogroup">
+      <label><input type="radio" name="estado" value="activos" [(ngModel)]="estado" (change)="filtrar()" /> Activos</label>
+      <label><input type="radio" name="estado" value="bajas" [(ngModel)]="estado" (change)="filtrar()" /> Bajas</label>
+      <label><input type="radio" name="estado" value="todos" [(ngModel)]="estado" (change)="filtrar()" /> Todos</label>
+    </div>
+
+    <button type="button" class="btn-nuevo" (click)="abrirNuevaArea()">
+      <i class="pe-7s-plus" aria-hidden="true"></i><span>Nueva Área</span>
+    </button>
+  </div>
+
+  <p *ngIf="error()" class="error-message" role="alert">{{ error() }}</p>
+
+  <div class="table-scroll">
+    <table class="gestion-tabla" [class.actualizando]="cargando()">
+      <thead>
+        <tr>
+          <th class="col-nombre">Nombre del Área</th>
+          <th>Estado</th>
+          <th>M</th>
+          <th>B</th>
+          <th>H</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- Aquí se recorre la lista de áreas -->
+        <tr *ngFor="let a of resultado()?.contenido">
+          <td class="col-nombre">{{ a.nombre }}</td>
+          <td>{{ a.nivel }}</td> 
+          <td>
+            <!-- Íconos de estado -->
+            <i *ngIf="a.estado === 1" class="pe-7s-like2 icono-activo" title="Activo"></i>
+            <i *ngIf="a.estado !== 1" class="pe-7s-like2 icono-baja" title="Dado de baja"></i>
+          </td>
+          <td>
+            <!-- Botón Modificar (Lápiz) -->
+            <button type="button" class="btn-icono" title="Modificar" (click)="editarArea(a)">
+              <i class="pe-7s-note"></i>
+            </button>
+          </td>
+          <td>
+            <!-- Botón Dar de Baja (Basurero) -->
+            <button type="button" class="btn-icono icono-baja" title="Dar de baja" [disabled]="a.estado !== 1" (click)="eliminarArea(a)">
+              <i class="pe-7s-trash"></i>
+            </button>
+          </td>
+          <td>
+            <!-- Botón Habilitar (Flecha) -->
+            <button type="button" class="btn-icono" title="Habilitar" [disabled]="a.estado === 1" (click)="habilitarArea(a)">
+              <i class="pe-7s-refresh"></i>
+            </button>
+          </td>
+        </tr>
+        <!-- Fin del bucle -->
+        
+        <tr *ngIf="resultado() && !resultado()!.contenido.length">
+          <td colspan="5" class="sin-dato">No hay áreas registradas.</td>
+        </tr>
+        <tr *ngIf="!resultado() && cargando()">
+          <td colspan="5" class="sin-dato">Cargando áreas...</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <nav class="paginador" *ngIf="resultado() as r">
+    <!-- Botón Anterior -->
+    <button type="button" 
+            [disabled]="r.pagina <= 1" 
+            (click)="cargar(r.pagina - 1)">
+      &lt;&lt;
+    </button>
+
+    <!-- Números de Página -->
+    <button type="button" 
+            *ngFor="let n of paginas" 
+            [class.actual]="n === r.pagina" 
+            (click)="cargar(n)">
+      {{ n }}
+    </button>
+
+    <!-- Botón Siguiente -->
+    <button type="button" 
+            [disabled]="r.pagina >= r.paginas" 
+            (click)="cargar(r.pagina + 1)">
+      &gt;&gt;
+    </button>
+    
+    <!-- Total de registros -->
+    <span class="paginador-total">{{ r.total }} {{ r.total === 1 ? 'registro' : 'registros' }}</span>
+  </nav>
+</fieldset>
+
+
+<div class="overlay-dialogo" *ngIf="formArea() as f" (click)="cerrarModal()" (keydown.escape)="cerrarModal()">
+  <form class="dialogo" role="dialog" aria-modal="true" (click)="$event.stopPropagation()" (ngSubmit)="guardarArea()">
+    <h3 class="dialogo-titulo">{{ f.coda ? 'Modificar Datos del Área..' : 'Adicionar Área..' }}</h3>
+    <div class="dialogo-cuerpo">
+     <!---- <p *ngIf="errorModal()" class="error-message" role="alert">{{ errorModal() }}</p> -->
+      <div class="fila">
+        <label for="a-nombre">Nombre del Área:</label>
+        <input id="a-nombre" name="nombre" maxlength="40" required [(ngModel)]="f.nombre" />
+      </div>
+
+
+
+       <!--<div class="fila">
+        <label for="a-nivel">Nivel:</label>
+         <input id="a-nivel" type="text" name="nivel" required [(ngModel)]="f.nivel" >
+    
+      </div>-->
+
+      <p *ngIf="errorModal()" class="error-message" role="alert">{{ errorModal() }}</p>
+    </div>
+    <div class="dialogo-botones">
+      <!-- El botón que guarda los datos -->
+      <button type="submit" class="btn-primario">{{ f.coda ? 'Modificar' : 'Guardar' }}</button>
+      <button type="button" class="btn-secundario" (click)="cerrarModal()">Cancelar</button>
+    </div>
+  </form>
+</div>
+
+
+<app-confirm-dialog *ngIf="confirmacion() as c" [mensaje]="c.mensaje" [ocupado]="procesando()" (aceptar)="aceptarConfirmacion()" (cancelar)="cancelarConfirmacion()" />

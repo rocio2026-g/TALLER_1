@@ -1,0 +1,65 @@
+.gestion { min-width:0; margin:0; padding:8px 20px 16px; background:#fff; border:1px solid #c9bed1; border-radius:10px; }
+.gestion > legend { float:none; width:auto; margin:0; padding:0 8px; font-size:18px; font-weight:700; color:#321e42; }
+.gestion-barra { display:flex; flex-wrap:wrap; align-items:flex-end; gap:14px 28px; }
+.campo-filtro { display:flex; flex-direction:column; gap:4px; font-size:13px; color:#4a3a57; }
+.campo-filtro input, .campo-filtro select { width:230px; max-width:100%; padding:8px 10px; border:1px solid #c9bed1; border-radius:6px; background:#fff; }
+.grupo-estado { display:flex; flex-wrap:wrap; gap:6px 16px; padding-bottom:9px; font-size:14px; }
+.grupo-estado label, .opciones label { display:inline-flex; align-items:center; gap:6px; cursor:pointer; }
+.btn-nuevo { margin-left:auto; display:flex; flex-direction:column; align-items:center; gap:2px; padding:4px 10px; border:0; border-radius:8px; background:transparent; color:#321e42; font-size:13px; cursor:pointer; }
+.btn-nuevo i { font-size:34px; font-weight:700; color:#4e0e61; }
+.btn-nuevo:hover { background:#f4eef8; }
+
+.gestion-tabla { width:100%; min-width:620px; border-collapse:collapse; border:1px solid #d8cfe0; }
+.gestion-tabla.actualizando { opacity:.6; }
+.gestion-tabla th, .gestion-tabla td { padding:6px 8px; border-bottom:1px solid #eee8f2; text-align:center; font-size:14px; }
+.gestion-tabla th { background:#f4eef8; color:#4a3a57; font-size:13px; font-weight:600; }
+.gestion-tabla .col-nombre { width:100%; text-align:left; }
+.foto { width:38px; height:38px; border-radius:50%; object-fit:cover; background:#e9e1ef; vertical-align:middle; }
+.sin-dato { padding:24px 8px !important; color:#6f6378; }
+.btn-icono { min-height:36px; width:36px; padding:0; border:0; border-radius:6px; background:transparent; color:#5c2092; font-size:22px; line-height:1; cursor:pointer; }
+.btn-icono:hover:not(:disabled), .paginador button:hover:not(:disabled) { background:#efe6f5; }
+.btn-icono:disabled { cursor:default; opacity:.28; }
+.icono-activo { color:#35a555; font-size:22px; }
+.icono-baja { color:#b3261e; font-size:22px; }
+i.icono-baja { display:inline-block; transform:rotate(180deg); }
+
+.paginador { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:4px; margin-top:14px; }
+.paginador button { min-width:36px; min-height:36px; padding:0 8px; border:0; border-radius:6px; background:transparent; color:#5c2092; cursor:pointer; }
+.paginador button:disabled { cursor:default; opacity:.35; }
+.paginador .actual { background:#5c2092; color:#fff; font-weight:700; }
+.paginador-total { margin-left:12px; font-size:13px; color:#6f6378; font-variant-numeric:tabular-nums; }
+
+.fila { display:grid; grid-template-columns:140px minmax(0,1fr); align-items:center; gap:10px; font-size:14px; }
+.fila input:not([type=radio]):not([type=file]), .fila select, .telefono input { width:100%; min-width:0; padding:8px 11px; border:1px solid #d3c8dc; border-radius:8px; background:#fff; }
+.fila label, .fila > span:first-child { color:#4a3a57; }
+.fila input:disabled:not([type=radio]):not([type=file]) { background:#eee9f1; color:#6f6378; }
+.opciones { display:flex; flex-wrap:wrap; gap:6px 18px; }
+.telefonos { justify-self:center; width:min(320px,100%); border:1px solid #ddd3e5; border-radius:10px; overflow:hidden; }
+.telefonos-titulo { padding:7px; background:#f4eef8; border-bottom:1px solid #ddd3e5; text-align:center; font-size:13px; font-weight:600; color:#4a3a57; }
+.telefono { display:grid; grid-template-columns:40px minmax(0,1fr); align-items:center; border-bottom:1px solid #eee8f2; }
+.telefono:last-child { border-bottom:0; }
+.telefono input { border:0; border-left:1px solid #eee8f2; border-radius:0; background:transparent; }
+.dialogo-acceso { width:min(460px,100%); }
+.dialogo-acceso .fila { grid-template-columns:160px minmax(0,1fr); }
+.persona-acceso { margin:0 0 2px; font-weight:700; text-transform:uppercase; letter-spacing:.02em; color:#321e42; }
+
+.dialogo {
+  display: flex;
+  flex-direction: column;
+  overflow: visible;
+}
+.dialogo-cuerpo {
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+}
+.dialogo-botones {
+  flex-shrink: 0;
+}
+
+@media(max-width:560px) {
+  .gestion { padding:8px 12px 14px; }
+  .campo-filtro, .campo-filtro input, .campo-filtro select { width:100%; }
+  .fila, .dialogo-acceso .fila, .ficha { grid-template-columns:minmax(0,1fr); gap:4px; }
+  .ficha { gap:14px; }
+}

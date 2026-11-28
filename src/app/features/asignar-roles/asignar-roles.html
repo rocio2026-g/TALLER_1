@@ -1,0 +1,92 @@
+<fieldset class="gestion">
+  <legend>Asignación Roles a Usuario:</legend>
+
+  <div class="contenedor-doble">
+    
+    <!-- COLUMNA IZQUIERDA: LISTA DE USUARIOS -->
+    <div class="columna">
+      <h3 class="columna-titulo">Lista de Usuarios</h3>
+      
+      <div class="filtro-columna">
+        <label>Filtro:</label>
+        <input type="search" placeholder="Nombre o apellido..." [(ngModel)]="filtroUsuario" (input)="paginaUsuario = 1" />
+      </div>
+
+      <table class="tabla-lista">
+        <thead>
+          <tr>
+            <th style="width: 40px;">#</th>
+            <th>LISTA DE USUARIOS</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let u of usuariosPaginados" 
+              [class.fila-seleccionada]="usuarioSeleccionado?.codper === u.codper"
+              (click)="seleccionarUsuario(u)"
+              style="cursor: pointer;">
+            <td>
+              <input type="radio" name="usuarioRadio" [checked]="usuarioSeleccionado?.codper === u.codper" />
+            </td>
+            <td>{{ u.nombre }} {{ u.ap }} ({{ u.usuario?.login }})</td>
+          </tr>
+          <tr *ngIf="usuariosPaginados.length === 0">
+            <td colspan="2" class="sin-dato">No hay usuarios.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <nav class="paginador-mini" *ngIf="totalPaginasUsuario > 1">
+        <button type="button" [disabled]="paginaUsuario <= 1" (click)="paginaUsuario = paginaUsuario - 1">&lt;&lt;</button>
+        <button type="button" *ngFor="let n of paginasUsuario" [class.actual]="n === paginaUsuario" (click)="paginaUsuario = n">{{ n }}</button>
+        <button type="button" [disabled]="paginaUsuario >= totalPaginasUsuario" (click)="paginaUsuario = paginaUsuario + 1">&gt;&gt;</button>
+      </nav>
+    </div>
+
+    <!-- COLUMNA DERECHA: LISTA DE ROLES -->
+    <div class="columna">
+      <h3 class="columna-titulo">Lista de Roles</h3>
+      
+      <div class="filtro-columna">
+        <label>Filtro:</label>
+        <input type="search" placeholder="Nombre del rol..." [(ngModel)]="filtroRol" (input)="paginaRol = 1" />
+      </div>
+
+      <div class="radio-estado">
+        <label><input type="radio" name="filtroAsignacion" value="todos" [(ngModel)]="filtroAsignacion" (change)="paginaRol = 1" /> Todos</label>
+        <label><input type="radio" name="filtroAsignacion" value="asignados" [(ngModel)]="filtroAsignacion" (change)="paginaRol = 1" /> Sí asignados</label>
+        <label><input type="radio" name="filtroAsignacion" value="no-asignados" [(ngModel)]="filtroAsignacion" (change)="paginaRol = 1" /> NO Asignados</label>
+      </div>
+
+      <table class="tabla-lista">
+        <thead>
+          <tr>
+            <th style="width: 40px;">#</th>
+            <th>LISTA DE ROLES</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let r of rolesPaginados">
+            <td>
+              <input type="checkbox" 
+                     [checked]="rolesAsignados().includes(r.codr)" 
+                     (change)="toggleRol(r.codr, $event)" />
+            </td>
+            <td>{{ r.nombre }}</td>
+          </tr>
+          <tr *ngIf="rolesPaginados.length === 0">
+            <td colspan="2" class="sin-dato">No hay roles.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <nav class="paginador-mini" *ngIf="totalPaginasRol > 1">
+        <button type="button" [disabled]="paginaRol <= 1" (click)="paginaRol = paginaRol - 1">&lt;&lt;</button>
+        <button type="button" *ngFor="let n of paginasRol" [class.actual]="n === paginaRol" (click)="paginaRol = n">{{ n }}</button>
+        <button type="button" [disabled]="paginaRol >= totalPaginasRol" (click)="paginaRol = paginaRol + 1">&gt;&gt;</button>
+      </nav>
+    </div>
+  </div>
+
+  <p *ngIf="error()" class="error-message" role="alert">{{ error() }}</p>
+  <p *ngIf="mensajeExito()" style="color: green; font-weight: bold; margin-top: 15px;">{{ mensajeExito() }}</p>
+</fieldset>

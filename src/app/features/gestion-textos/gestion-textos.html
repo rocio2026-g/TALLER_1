@@ -1,0 +1,204 @@
+<fieldset class="gestion">
+  <legend>Gestión Textos:</legend>
+  
+  <div class="gestion-barra">
+    <label class="campo-filtro">Filtro
+      <input type="search" maxlength="60" placeholder="Título o autor" [(ngModel)]="filtro" (keydown.enter)="filtrar()" />
+    </label>
+    
+    <label class="campo-filtro">Editorial
+      <select [(ngModel)]="filtroEditorial" (change)="filtrar()">
+        <option [ngValue]="null">Todas</option>
+        <option *ngFor="let e of editoriales()" [ngValue]="e.code">{{ e.nombre }}</option>
+      </select>
+    </label>
+
+    <label class="campo-filtro">Áreas
+      <select [(ngModel)]="filtroArea" (change)="filtrar()">
+        <option [ngValue]="null">Todas</option>
+        <option *ngFor="let a of areas()" [ngValue]="a.coda">{{ a.nombre }}</option>
+      </select>
+    </label>
+
+    <label class="campo-filtro">Tipos
+      <select [(ngModel)]="filtroTipo" (change)="filtrar()">
+        <option [ngValue]="null">Todos</option>
+        <option *ngFor="let t of tipos()" [ngValue]="t.codtipo">{{ t.nombre }}</option>
+      </select>
+    </label>
+
+    <div class="grupo-estado" role="radiogroup">
+      <label><input type="radio" name="estado" value="activos" [(ngModel)]="estado" (change)="filtrar()" /> Activos</label>
+      <label><input type="radio" name="estado" value="bajas" [(ngModel)]="estado" (change)="filtrar()" /> Bajas</label>
+      <label><input type="radio" name="estado" value="todos" [(ngModel)]="estado" (change)="filtrar()" /> Todos</label>
+    </div>
+
+    <button type="button" class="btn-nuevo" (click)="abrirNuevo()">
+      <i class="pe-7s-plus" aria-hidden="true"></i><span>Nuevo Texto</span>
+    </button>
+  </div>
+
+  <p *ngIf="error()" class="error-message" role="alert">{{ error() }}</p>
+  
+  <div class="table-scroll">
+    <table class="gestion-tabla" [class.actualizando]="cargando()">
+      <thead>
+        <tr>
+          <th class="col-nombre">Título</th>
+          <th>Área</th>
+          <th>Editorial</th>
+          <th>Tipos</th>
+          <th>Estado</th>
+          <th>M</th>
+          <th>B</th>
+          <th>H</th>
+          <th>V</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let i of resultado()?.contenido">
+          <td class="col-nombre">{{ i.titulo }}</td>
+          <td>{{ i.area }}</td>
+          <td>{{ i.editorial }}</td>
+          <td>
+            <span *ngFor="let tipo of i.tipos" class="badge-tipo">{{ tipo.nombre }}</span>
+          </td>
+          <td>
+            <i *ngIf="i.estado === 1" class="pe-7s-like2 icono-activo" title="Activo"></i>
+            <i *ngIf="i.estado !== 1" class="pe-7s-like2 icono-baja" title="Dado de baja"></i>
+          </td>
+          <td><button type="button" class="btn-icono" title="Modificar" [disabled]="i.estado !== 1" (click)="editar(i)"><i class="pe-7s-note"></i></button></td>
+          <td><button type="button" class="btn-icono icono-baja" title="Dar de baja" [disabled]="i.estado !== 1" (click)="eliminar(i)"><i class="pe-7s-trash"></i></button></td>
+          <td><button type="button" class="btn-icono" title="Habilitar" [disabled]="i.estado === 1" (click)="habilitar(i)"><i class="pe-7s-refresh"></i></button></td>
+          <td>
+            <button type="button" class="btn-icono" title="Ver Documento" *ngIf="tieneDocumento(i)" (click)="verDocumento(i)"><i class="pe-7s-note2"></i></button>
+            <button type="button" class="btn-icono" title="Sin documento" disabled *ngIf="!tieneDocumento(i)"><i class="pe-7s-note2"></i></button>
+          </td>
+        </tr>
+        <tr *ngIf="resultado() && !resultado()!.contenido.length"><td colspan="9" class="sin-dato">No hay textos registrados.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  
+  <nav class="paginador" *ngIf="resultado() as r">
+    <button type="button" [disabled]="r.pagina <= 1" (click)="cargar(r.pagina - 1)">&lt;&lt;</button>
+    <button type="button" *ngFor="let n of paginas" [class.actual]="n === r.pagina" (click)="cargar(n)">{{ n }}</button>
+    <button type="button" [disabled]="r.pagina >= r.paginas" (click)="cargar(r.pagina + 1)">&gt;&gt;</button>
+    <span class="paginador-total">{{ r.total }} {{ r.total === 1 ? 'registro' : 'registros' }}</span>
+  </nav>
+</fieldset>
+
+<!-- MODAL DE AGREGAR/MODIFICAR (Estilo PDF) -->
+<div class="overlay-dialogo" *ngIf="formItem() as f" (click)="cerrarModal()" (keydown.escape)="cerrarModal()">
+  <form class="dialogo dialogo-textos" role="dialog" aria-modal="true" (click)="$event.stopPropagation()" (ngSubmit)="guardar()">
+    <h3 class="dialogo-titulo">{{ f.id ? 'Modificar Datos del Texto ..' : 'Adicionar Nuevo Texto ..' }}</h3>
+    
+    <div class="dialogo-cuerpo">
+      <p *ngIf="errorModal()" class="error-message" role="alert">{{ errorModal() }}</p>
+      
+      <!-- Fila 1: Título -->
+      <div class="fila-texto">
+        <label>Título</label>
+        <input name="titulo" maxlength="150" required [(ngModel)]="f.titulo" />
+      </div>
+
+      <!-- Fila 2: ISBN y Edición -->
+      <div class="fila-doble-texto">
+        <div class="fila-texto">
+          <label>ISBN</label>
+          <input name="isbn" maxlength="20" [(ngModel)]="f.isbn" />
+        </div>
+        <div class="fila-texto">
+          <label>Edición</label>
+          <input type="number" name="edicion" min="1" [(ngModel)]="f.edicion" />
+        </div>
+      </div>
+
+      <!-- Fila 3: Fecha Pub. y Área -->
+      <div class="fila-doble-texto">
+        <div class="fila-texto">
+          <label>Fecha Pub.</label>
+          <input type="date" name="fechapub" [(ngModel)]="f.fechapub" />
+        </div>
+        <div class="fila-texto">
+          <label>Área</label>
+          <select name="coda" required [(ngModel)]="f.coda">
+            <option [ngValue]="null">Areas ..</option>
+            <option *ngFor="let a of areas()" [ngValue]="a.coda">{{ a.nombre }}</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Fila 4: Editorial y Tipo (Radios) -->
+      <div class="fila-doble-texto">
+        <div class="fila-texto">
+          <label>Editorial</label>
+          <select name="code" required [(ngModel)]="f.code">
+            <option [ngValue]="null">Editoriales ..</option>
+            <option *ngFor="let e of editoriales()" [ngValue]="e.code">{{ e.nombre }}</option>
+          </select>
+        </div>
+        <div class="fila-texto" style="align-items: flex-start;">
+          <label>Tipo</label>
+
+          <div class="tipo-radios">
+            <label *ngFor="let t of tipos()">
+              <input type="radio" name="tipo" [checked]="f.codtipo === t.codtipo" (change)="seleccionarTipo(t.codtipo)" />
+              {{ t.nombre }}
+              <small *ngIf="f.codtipo === t.codtipo && t.sw === 1 && (f.archivo?.name || f.documActual) as nombreDoc">({{ nombreDoc }})</small>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fila 5: Resumen -->
+      <div class="fila-texto">
+        <label>Resumen</label>
+        <textarea name="resumen" maxlength="1000" rows="3" [(ngModel)]="f.resumen"></textarea>
+      </div>
+
+      <!-- Fila 6: Autores -->
+      <div class="fila-texto" style="align-items: flex-start;">
+        <label>Autores</label>
+        <div class="autores-container">
+          <!-- Antes el <select> estaba oculto (display:none) y .click() no lo abre: no se podían agregar autores. -->
+          <div class="autores-header">
+            <select name="autorParaAgregar" [(ngModel)]="autorParaAgregar">
+              <option [ngValue]="null">Seleccione un autor...</option>
+              <option *ngFor="let a of autores()" [ngValue]="a.coda" [disabled]="f.autorIds.includes(a.coda)">{{ getNombreAutor(a.coda) }}</option>
+            </select>
+            <button type="button" class="btn-add-autor" title="Agregar autor" [disabled]="!autorParaAgregar" (click)="agregarAutor()">
+              <i class="pe-7s-plus"></i>
+            </button>
+            <button type="button" class="btn-remove-all" title="Quitar todos" (click)="f.autorIds = []">
+              <i class="pe-7s-close-circle"></i>
+            </button>
+          </div>
+          <div class="autores-lista">
+             <div *ngFor="let autorId of f.autorIds" class="autor-item">
+                <span>{{ getNombreAutor(autorId) }}</span>
+                <button type="button" class="btn-icono icono-baja" title="Quitar autor" (click)="quitarAutor(autorId)"><i class="pe-7s-trash"></i></button>
+             </div>
+             <div *ngIf="f.autorIds.length === 0" class="autor-vacio">
+                No hay autores seleccionados
+             </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Solo si el tipo elegido tiene SW = 1 -->
+      <div class="fila-texto" *ngIf="tipoSeleccionadoPideDocumento(f)">
+        <label>Documento Digital</label>
+        <input type="file" accept=".pdf,.epub,.doc,.docx" (change)="onFileChange($event)" />
+      </div>
+
+    </div>
+    
+    <div class="dialogo-botones">
+      <button type="submit" class="btn-primario">Guardar</button>
+      <button type="button" class="btn-secundario" (click)="cerrarModal()">Cancelar</button>
+    </div>
+  </form>
+</div>
+
+<app-confirm-dialog *ngIf="confirmacion() as c" [mensaje]="c.mensaje" [ocupado]="procesando()" (aceptar)="aceptarConfirmacion()" (cancelar)="cancelarConfirmacion()" />

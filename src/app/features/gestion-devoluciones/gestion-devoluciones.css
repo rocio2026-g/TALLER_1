@@ -1,0 +1,133 @@
+/* Estilos básicos para que compile y se vea bien */
+.gestion { min-width:0; margin:0; padding:8px 20px 16px; background:#fff; border:1px solid #c9bed1; border-radius:10px; }
+.gestion > legend { float:none; width:auto; margin:0; padding:0 8px; font-size:18px; font-weight:700; color:#321e42; }
+.gestion-barra { display:flex; flex-wrap:wrap; align-items:flex-end; gap:14px 28px; margin-bottom: 16px; }
+.campo-filtro { display:flex; flex-direction:column; gap:4px; font-size:13px; color:#4a3a57; }
+.campo-filtro input { width:230px; max-width:100%; padding:8px 10px; border:1px solid #c9bed1; border-radius:6px; background:#fff; }
+.grupo-estado { display:flex; flex-wrap:wrap; gap:6px 16px; padding-bottom:9px; font-size:14px; }
+.grupo-estado label { display:inline-flex; align-items:center; gap:6px; cursor:pointer; }
+.btn-nuevo { margin-left:auto; display:flex; flex-direction:column; align-items:center; gap:2px; padding:4px 10px; border:0; border-radius:8px; background:transparent; color:#321e42; font-size:13px; cursor:pointer; }
+.btn-nuevo i { font-size:34px; font-weight:700; color:#4e0e61; }
+.btn-nuevo:hover { background:#f4eef8; }
+
+.gestion-tabla { width:100%; min-width:620px; border-collapse:collapse; border:1px solid #d8cfe0; }
+.gestion-tabla.actualizando { opacity:.6; }
+.gestion-tabla th, .gestion-tabla td { padding:6px 8px; border-bottom:1px solid #eee8f2; text-align:center; font-size:14px; }
+.gestion-tabla th { background:#f4eef8; color:#4a3a57; font-size:13px; font-weight:600; }
+.gestion-tabla .col-nombre { width:100%; text-align:left; }
+.sin-dato { padding:24px 8px !important; color:#6f6378; }
+.btn-icono { min-height:36px; width:36px; padding:0; border:0; border-radius:6px; background:transparent; color:#5c2092; font-size:22px; line-height:1; cursor:pointer; }
+.btn-icono:hover:not(:disabled) { background:#efe6f5; }
+.btn-icono:disabled { cursor:default; opacity:.28; }
+.icono-activo { color:#35a555; font-size:22px; }
+.icono-baja { color:#b3261e; font-size:22px; }
+i.icono-baja { display:inline-block; transform:rotate(180deg); }
+
+.paginador { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:4px; margin-top:14px; }
+.paginador button { min-width:36px; min-height:36px; padding:0 8px; border:0; border-radius:6px; background:transparent; color:#5c2092; cursor:pointer; }
+.paginador button:disabled { cursor:default; opacity:.35; }
+.paginador .actual { background:#5c2092; color:#fff; font-weight:700; }
+.paginador-total { margin-left:12px; font-size:13px; color:#6f6378; font-variant-numeric:tabular-nums; }
+
+.fila { display:grid; grid-template-columns:140px minmax(0,1fr); align-items:center; gap:10px; font-size:14px; }
+.fila input { width:100%; min-width:0; padding:8px 11px; border:1px solid #d3c8dc; border-radius:8px; background:#fff; }
+.fila label { color:#4a3a57; }
+
+
+
+/* Estilos para la barra de filtros */
+.gestion-barra { 
+  display: flex; 
+  flex-wrap: wrap; 
+  align-items: flex-end; 
+  gap: 16px; 
+  margin-bottom: 24px; 
+}
+
+.campo-filtro { 
+  display: flex; 
+  flex-direction: column; 
+  font-size: 13px; 
+  font-weight: 500;
+  color: #4a3a57; 
+  gap: 6px;
+}
+
+.campo-filtro input, 
+.campo-filtro select { 
+  width: 150px; 
+  padding: 8px 12px; 
+  border: 1px solid #d1d5db; 
+  border-radius: 8px; 
+  font-size: 14px;
+  outline: none;
+  background-color: white;
+  transition: border-color 0.2s;
+}
+
+.campo-filtro input:focus, 
+.campo-filtro select:focus {
+  border-color: #7c3aed;
+}
+
+.grupo-estado { 
+  display: flex; 
+  gap: 12px; 
+  font-size: 14px; 
+  color: #4a3a57; 
+  padding-bottom: 10px; 
+}
+.grupo-estado label { 
+  display: flex; 
+  align-items: center; 
+  gap: 6px; 
+  font-weight: 500; 
+  cursor: pointer; 
+}
+
+/* Estilos para la tabla de detalle */
+.gestion-tabla { width: 100%; border-collapse: collapse; }
+.gestion-tabla th { 
+  background-color: transparent; 
+  border-bottom: 2px solid #e5e7eb; 
+  padding: 12px 8px; 
+  text-align: left; 
+  font-weight: 600; 
+  font-size: 13px; 
+  color: #321e42; 
+}
+.gestion-tabla th:not(.col-nombre) { text-align: center; }
+.gestion-tabla td { 
+  border-bottom: 1px solid #f3f4f6; 
+  padding: 12px 8px; 
+  font-size: 14px; 
+  color: #374151;
+}
+.gestion-tabla td:not(.col-nombre) { text-align: center; }
+.gestion-tabla .col-nombre { text-align: left; font-weight: 500; }
+
+.fila-seleccionada {
+  background-color: #f4eef8 !important;
+  font-weight: 600;
+}
+
+.separador {
+  border: 0;
+  border-top: 1px dashed #c9bed1;
+  margin: 24px 0;
+}
+
+/* Estilos para el botón Guardar */
+.btn-primario {
+  background-color: #5c2092;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  padding: 12px 24px;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.btn-primario:hover { background-color: #4a1a75; }
+.btn-primario:disabled { opacity: 0.5; cursor: not-allowed; }

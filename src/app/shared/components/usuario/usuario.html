@@ -1,0 +1,39 @@
+<div class="usuario-wrapper" (keydown.escape)="mostrarPopupUsuario = false; cancelarLogin()">
+  <button type="button" class="usuario-icon" aria-label="Opciones de usuario" [attr.aria-expanded]="mostrarPopupUsuario" (click)="mostrarPopupUsuario = !mostrarPopupUsuario">
+    <img *ngIf="fotoVisible(); else iconoUsuario" class="usuario-foto" [src]="'/api/fotos/' + auth.session()?.persona?.foto" alt="Foto del usuario" (error)="fotoFallida = auth.session()?.persona?.foto ?? ''"/>
+    <ng-template #iconoUsuario><i class="pe-7s-user"></i></ng-template>
+  </button>
+  <div class="popup-usuario" *ngIf="mostrarPopupUsuario">
+    <div class="popup-content">
+      <div class="popup-foto">
+        <img *ngIf="fotoVisible(); else avatar" class="popup-img" [src]="'/api/fotos/' + auth.session()?.persona?.foto" alt="Foto del usuario" (error)="fotoFallida = auth.session()?.persona?.foto ?? ''"/>
+        <ng-template #avatar><div class="foto-placeholder"><i class="pe-7s-user"></i></div></ng-template>
+        <button *ngIf="auth.session()" type="button" class="btn-cambiar-foto" [disabled]="cargando" (click)="abrirFoto()">Cambiar foto</button>
+      </div>
+      <div class="popup-nombre">{{ auth.session()?.user || 'Invitado' }}</div>
+    </div>
+    <p *ngIf="error" class="error-message" role="alert">{{ error }}</p>
+    <button class="popup-btn" [disabled]="cargando" (click)="auth.session() ? desconectar() : abrirLogin()">{{ auth.session() ? 'Desconectar' : 'Conectarse' }}</button>
+  </div>
+</div>
+<div class="overlay-modal" *ngIf="mostrarModalLogin" (click)="cancelarLogin()" (keydown.escape)="cancelarLogin()">
+  <form class="login-dialog" role="dialog" aria-modal="true" aria-labelledby="titulo-login" (click)="$event.stopPropagation()" (ngSubmit)="aceptarLogin()">
+    <div id="titulo-login" class="dialog-title">Conexión al sistema</div>
+    <div class="dialog-body">
+      <div class="login-row"><label for="login">Usuario</label><input id="login" name="login" autocomplete="username" maxlength="15" [(ngModel)]="credenciales.login" [disabled]="cargando"/></div>
+      <div class="login-row"><label for="password">Contraseña</label><input id="password" name="password" type="password" autocomplete="current-password" [(ngModel)]="credenciales.passwd" [disabled]="cargando"/></div>
+      <p *ngIf="error" class="error-message" role="alert">{{ error }}</p>
+    </div>
+    <div class="dialog-buttons"><button type="submit" class="btn-aceptar" [disabled]="cargando">{{ cargando ? 'Conectando...' : 'Aceptar' }}</button><button type="button" class="btn-cancelar" [disabled]="cargando" (click)="cancelarLogin()">Cancelar</button></div>
+  </form>
+</div>
+<div class="overlay-modal" *ngIf="mostrarModalFoto" (click)="cancelarFoto()" (keydown.escape)="cancelarFoto()">
+  <form class="login-dialog" role="dialog" aria-modal="true" aria-labelledby="titulo-foto" (click)="$event.stopPropagation()" (ngSubmit)="modificarFoto()">
+    <div id="titulo-foto" class="dialog-title">Modificar foto</div>
+    <div class="dialog-body">
+      <div class="login-row"><label for="nueva-foto">Nueva foto</label><span class="archivo"><input id="nueva-foto" type="text" readonly [value]="nuevaFoto?.name ?? ''" [disabled]="cargando" (click)="nuevaFotoInput.click()"/><button type="button" class="btn-examinar" [disabled]="cargando" (click)="nuevaFotoInput.click()">Examinar</button><input #nuevaFotoInput type="file" accept="image/png,image/jpeg" hidden (change)="elegirFoto($event)"/></span></div>
+      <p *ngIf="error" class="error-message" role="alert">{{ error }}</p>
+    </div>
+    <div class="dialog-buttons"><button type="submit" class="btn-aceptar" [disabled]="cargando">{{ cargando ? 'Guardando...' : 'Modificar' }}</button><button type="button" class="btn-cancelar" [disabled]="cargando" (click)="cancelarFoto()">Cancelar</button></div>
+  </form>
+</div>

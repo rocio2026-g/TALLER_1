@@ -1,0 +1,122 @@
+<fieldset class="gestion">
+  <legend>Gestión Devoluciones:</legend>
+  
+  <!-- BARRA DE FILTROS (Formato PDF) -->
+  <div class="gestion-barra">
+    <label class="campo-filtro">Fecha Inicio
+      <input type="date" [(ngModel)]="filtroFini" (change)="filtrar()" />
+    </label>
+    
+    <label class="campo-filtro">Fecha Fin
+      <input type="date" [(ngModel)]="filtroFfin" (change)="filtrar()" />
+    </label>
+
+    <label class="campo-filtro" style="flex: 1;">Estudiante
+      <input type="search" placeholder="Nombre o CI..." [(ngModel)]="filtro" (keydown.enter)="filtrar()" style="width: 100%;" />
+    </label>
+
+    <label class="campo-filtro">Nro. Inventario
+      <input type="number" placeholder="Cod. Inv..." [(ngModel)]="filtroCodinv" (keydown.enter)="filtrar()" />
+    </label>
+
+    <div class="grupo-estado" role="radiogroup">
+      <label><input type="radio" name="filtroEstado" value="devueltos" [(ngModel)]="filtroEstado" (change)="filtrar()" /> Devueltos</label>
+      <label><input type="radio" name="filtroEstado" value="prestados" [(ngModel)]="filtroEstado" (change)="filtrar()" /> Prestados</label>
+    </div>
+  </div>
+
+  <p *ngIf="error()" class="error-message" role="alert">{{ error() }}</p>
+  
+  <!-- TABLA SUPERIOR: PRÉSTAMOS -->
+  <div class="table-scroll">
+    <table class="gestion-tabla" [class.actualizando]="cargando()">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>CodPres.</th>
+          <th>Fecha</th>
+          <th>Estudiante</th>
+          <th>F. Inicio</th>
+          <th>F. Fin</th>
+          <th>Tipo Pres.</th>
+          <th>Estado</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let p of resultado()?.contenido" 
+            [class.fila-seleccionada]="prestamoSeleccionado?.codp === p.codp"
+            (click)="seleccionarPrestamo(p)"
+            style="cursor: pointer;">
+          <td><input type="radio" name="prestamoRadio" [checked]="prestamoSeleccionado?.codp === p.codp" /></td>
+          <td>{{ p.codp }}</td>
+          <td>{{ p.fecha | date:'dd/MM/yyyy' }}</td>
+          <td>{{ p.persona }} ({{ p.ci }})</td>
+          <td>{{ p.fini | date:'dd/MM/yyyy' }}</td>
+          <td>{{ p.ffin | date:'dd/MM/yyyy' }}</td>
+          <td>{{ p.tipopres === 1 ? 'Domicilio' : 'Sala' }}</td>
+          <td>
+            <i *ngIf="p.estado === 1" class="pe-7s-like2 icono-activo" title="Activo"></i>
+            <i *ngIf="p.estado !== 1" class="pe-7s-like2 icono-baja" title="Anulado"></i>
+          </td>
+        </tr>
+        <tr *ngIf="resultado() && !resultado()!.contenido.length">
+          <td colspan="8" class="sin-dato">No hay préstamos registrados.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  
+  <!-- PAGINADOR DE PRÉSTAMOS -->
+  <nav class="paginador" *ngIf="resultado() as r">
+    <button type="button" [disabled]="pagina <= 1" (click)="cargar(pagina - 1)">&lt;&lt;</button>
+    <button type="button" *ngFor="let n of paginas" [class.actual]="n === pagina" (click)="cargar(n)">{{ n }}</button>
+    <button type="button" [disabled]="pagina >= r.paginas" (click)="cargar(pagina + 1)">&gt;&gt;</button>
+    <span class="paginador-total">{{ r.total }} registros</span>
+  </nav>
+
+  <hr class="separador" />
+
+  <!-- TABLA INFERIOR: DETALLE DE PRÉSTAMO -->
+  <div style="text-align: center; margin-bottom: 16px;">
+    <h4 style="color: #5c2092; margin: 0;">DETALLE DE PRÉSTAMO:</h4>
+  </div>
+
+  <div class="table-scroll">
+    <table class="gestion-tabla">
+      <thead>
+        <tr>
+          <th>Cod.Inv.</th>
+          <th class="col-nombre">Título Ejemplar</th>
+          <th style="width: 100px;">Estado</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let e of prestamoSeleccionado?.ejemplares">
+          <td>{{ e.codinv }}</td>
+          <td class="col-nombre">{{ e.titulo }}</td>
+          <td style="text-align: center;">
+            <!-- Checkbox para marcar como devuelto -->
+            <input type="checkbox" 
+                   [checked]="e.devuelto || ejemplaresSeleccionados.includes(e.codinv)" 
+                   [disabled]="e.devuelto || prestamoSeleccionado?.estado !== 1"
+                   (change)="toggleEjemplar(e.codinv, $event)" 
+                   style="width: 20px; height: 20px; accent-color: #5c2092; cursor: pointer;" />
+          </td>
+        </tr>
+        <tr *ngIf="!prestamoSeleccionado || prestamoSeleccionado.ejemplares.length === 0">
+          <td colspan="3" class="sin-dato">Seleccione un préstamo arriba para ver su detalle.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- BOTÓN GUARDAR DEVOLUCIÓN (Solo si hay préstamo seleccionado) -->
+  <div style="text-align: center; margin-top: 24px;" *ngIf="prestamoSeleccionado">
+    <button type="button" class="btn-primario" (click)="guardarDevolucion()" [disabled]="ejemplaresSeleccionados.length === 0">
+      Guardar Devolución
+    </button>
+  </div>
+
+</fieldset>
+
+<app-confirm-dialog *ngIf="confirmacion() as c" [mensaje]="c.mensaje" [ocupado]="procesando()" (aceptar)="aceptarConfirmacion()" (cancelar)="cancelarConfirmacion()" />

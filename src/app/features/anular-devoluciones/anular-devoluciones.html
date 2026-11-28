@@ -1,0 +1,101 @@
+<fieldset class="gestion">
+  <legend>Anulación de Devoluciones:</legend>
+
+  <div class="gestion-barra">
+    <label class="campo-filtro">Fecha Inicio
+      <input type="date" [(ngModel)]="filtroFini" (change)="filtrar()" />
+    </label>
+    <label class="campo-filtro">Fecha Fin
+      <input type="date" [(ngModel)]="filtroFfin" (change)="filtrar()" />
+    </label>
+    <label class="campo-filtro" style="flex: 1;">Estudiante
+      <input type="search" placeholder="Nombre y apellido..." [(ngModel)]="filtro" (keydown.enter)="filtrar()" style="width: 100%;" />
+    </label>
+    <div class="grupo-estado" role="radiogroup">
+      <label><input type="radio" name="estado" value="activos" [(ngModel)]="estado" (change)="filtrar()" /> Activos</label>
+      <label><input type="radio" name="estado" value="bajas" [(ngModel)]="estado" (change)="filtrar()" /> Bajas</label>
+      <label><input type="radio" name="estado" value="todos" [(ngModel)]="estado" (change)="filtrar()" /> Todos</label>
+    </div>
+  </div>
+
+  <p *ngIf="error()" class="error-message" role="alert">{{ error() }}</p>
+
+  <div class="table-scroll">
+    <table class="gestion-tabla" [class.actualizando]="cargando()">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Nro. Dev.</th>
+          <th>Fecha</th>
+          <th>Nro. Préstamo</th>
+          <th class="col-nombre">Estudiante</th>
+          <th>Recibido por</th>
+          <th>Estado</th>
+          <th>B</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let d of resultado()?.contenido"
+            [class.fila-seleccionada]="seleccionada?.codd === d.codd"
+            (click)="seleccionar(d)" style="cursor: pointer;">
+          <td><input type="radio" name="devolucionRadio" [checked]="seleccionada?.codd === d.codd" /></td>
+          <td>{{ d.codd }}</td>
+          <td>{{ d.fecha | date:'dd/MM/yyyy' }}</td>
+          <td>{{ d.codp }}</td>
+          <td class="col-nombre">{{ d.persona }} ({{ d.ci }})</td>
+          <td>{{ d.login }}</td>
+          <td>
+            <i *ngIf="d.estado === 1" class="pe-7s-like2 icono-activo" title="Activo"></i>
+            <i *ngIf="d.estado !== 1" class="pe-7s-like2 icono-baja" title="Anulado"></i>
+          </td>
+          <td>
+            <button type="button" class="btn-icono icono-baja" title="Anular devolución" [disabled]="d.estado !== 1" (click)="anular(d, $event)">
+              <i class="pe-7s-trash"></i>
+            </button>
+          </td>
+        </tr>
+        <tr *ngIf="resultado() && !resultado()!.contenido.length">
+          <td colspan="8" class="sin-dato">No hay devoluciones registradas.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <nav class="paginador" *ngIf="resultado() as r">
+    <button type="button" [disabled]="pagina <= 1" (click)="cargar(pagina - 1)">&lt;&lt;</button>
+    <button type="button" *ngFor="let n of paginas" [class.actual]="n === pagina" (click)="cargar(n)">{{ n }}</button>
+    <button type="button" [disabled]="pagina >= r.paginas" (click)="cargar(pagina + 1)">&gt;&gt;</button>
+    <span class="paginador-total">{{ r.total }} registros</span>
+  </nav>
+
+  <hr class="separador" />
+
+  <div style="text-align: center; margin-bottom: 16px;">
+    <h4 style="color: #5c2092; margin: 0;">DETALLE DE LA DEVOLUCIÓN:</h4>
+  </div>
+
+  <div class="table-scroll">
+    <table class="gestion-tabla">
+      <thead>
+        <tr>
+          <th>Cod.Inv.</th>
+          <th class="col-nombre">Título Ejemplar</th>
+          <th>Devuelto</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let e of seleccionada?.ejemplares">
+          <td>{{ e.codinv }}</td>
+          <td class="col-nombre">{{ e.titulo }}</td>
+          <!-- Componente solo de lectura -->
+          <td><input type="checkbox" [checked]="seleccionada?.estado === 1" disabled /></td>
+        </tr>
+        <tr *ngIf="!seleccionada">
+          <td colspan="3" class="sin-dato">Seleccione una devolución arriba para ver su detalle.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</fieldset>
+
+<app-confirm-dialog *ngIf="confirmacion() as c" [mensaje]="c.mensaje" [ocupado]="procesando()" (aceptar)="aceptarConfirmacion()" (cancelar)="cancelarConfirmacion()" />

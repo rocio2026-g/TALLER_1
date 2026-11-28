@@ -1,0 +1,27 @@
+
+
+
+<div class="app-shell" [class.sidebar-open]="sidebarAbierto" (keydown.escape)="cerrarSidebar()">
+  <aside id="menu-lateral" class="sidebar" aria-label="Menú principal" (click)="cerrarSidebar()"><app-sidebar /></aside>
+  <button *ngIf="sidebarAbierto" type="button" class="sidebar-backdrop" aria-label="Cerrar menú" (click)="cerrarSidebar()"></button>
+  <div class="main-panel">
+    <header class="top-header">
+      <button type="button" class="menu-toggle" aria-label="Abrir o cerrar menú" aria-controls="menu-lateral" [attr.aria-expanded]="sidebarAbierto" (click)="toggleSidebar()"><i class="pe-7s-menu"></i></button>
+      <span class="fecha-literal">{{ fechaError || fechaLiteral || 'Consultando fecha del servidor...'}}<ng-container *ngIf="saludo && fechaLiteral && !fechaError"></ng-container>
+      <!--<span class="telefono-rojo" *ngIf="auth.session()?.telefono">- {{ auth.session()?.telefono }}</span>--->
+      </span>
+
+      <div class="header-right">
+        <select aria-label="Rol activo" class="roles-select" [(ngModel)]="rolSeleccionado" (change)="onCambioRol()" [disabled]="!auth.session()">
+          <option [ngValue]="null">Selecciona un rol</option><option *ngFor="let rol of auth.session()?.roles" [ngValue]="rol.codr">{{ rol.nombre }}</option>
+        </select>
+        <app-usuario (loginExitoso)="elegirPrimerRol()" (desconexion)="onDesconexion()" />
+      </div>
+    </header>
+    <main class="content">
+      <div class="toast-exito" *ngIf="exito.mensaje()" role="status">{{ exito.mensaje() }}</div>
+      <p class="error-message" *ngIf="error" role="alert">{{ error }}</p>
+      <router-outlet />
+    </main>
+  </div>
+</div>

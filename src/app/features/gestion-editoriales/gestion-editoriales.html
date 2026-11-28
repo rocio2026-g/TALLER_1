@@ -1,0 +1,69 @@
+<fieldset class="gestion">
+  <legend>Gestión Editoriales :</legend>
+  <div class="gestion-barra">
+    <label class="campo-filtro">Filtro:
+      <input type="search" maxlength="60" placeholder="Nombre de la editorial" [(ngModel)]="filtro" (keydown.enter)="filtrar()" />
+    </label>
+    <div class="grupo-estado" role="radiogroup">
+      <label><input type="radio" name="estado" value="activos" [(ngModel)]="estado" (change)="filtrar()" /> Activos</label>
+      <label><input type="radio" name="estado" value="bajas" [(ngModel)]="estado" (change)="filtrar()" /> Bajas</label>
+      <label><input type="radio" name="estado" value="todos" [(ngModel)]="estado" (change)="filtrar()" /> Todos</label>
+    </div>
+    <button type="button" class="btn-nuevo" (click)="abrirNuevo()">
+      <i class="pe-7s-plus" aria-hidden="true"></i><span>Nueva Editorial</span>
+    </button>
+  </div>
+
+  <p *ngIf="error()" class="error-message" role="alert">{{ error() }}</p>
+
+  <div class="table-scroll">
+    <table class="gestion-tabla" [class.actualizando]="cargando()">
+      <thead>
+        <tr>
+          <th class="col-nombre">Nombre de la Editorial</th>
+          <th>Estado</th>
+          <th>M</th>
+          <th>B</th>
+          <th>H</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let i of resultado()?.contenido">
+          <td class="col-nombre">{{ i.nombre }}</td>
+          <td>
+            <i *ngIf="i.estado === 1" class="pe-7s-like2 icono-activo"></i>
+            <i *ngIf="i.estado !== 1" class="pe-7s-like2 icono-baja"></i>
+          </td>
+          <td><button type="button" class="btn-icono" (click)="editar(i)"><i class="pe-7s-note"></i></button></td>
+          <td><button type="button" class="btn-icono icono-baja" [disabled]="i.estado !== 1" (click)="eliminar(i)"><i class="pe-7s-trash"></i></button></td>
+          <td><button type="button" class="btn-icono" [disabled]="i.estado === 1" (click)="habilitar(i)"><i class="pe-7s-refresh"></i></button></td>
+        </tr>
+        <tr *ngIf="resultado() && !resultado()!.contenido.length">
+          <td colspan="5" class="sin-dato">No hay editoriales registradas.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <nav class="paginador" *ngIf="resultado() as r">
+    <button type="button" [disabled]="pagina <= 1" (click)="cargar(pagina - 1)">&lt;&lt;</button>
+    <button type="button" *ngFor="let n of paginas" [class.actual]="n === pagina" (click)="cargar(n)">{{ n }}</button>
+    <button type="button" [disabled]="pagina >= r.paginas" (click)="cargar(pagina + 1)">&gt;&gt;</button>
+    <span class="paginador-total">{{ r.total }} registros</span>
+  </nav>
+</fieldset>
+
+<div class="overlay-dialogo" *ngIf="formItem() as f" (click)="cerrarModal()">
+  <form class="dialogo" (click)="$event.stopPropagation()" (ngSubmit)="guardar()">
+    <h3 class="dialogo-titulo">{{ f.id ? 'Modificar Editorial..' : 'Adicionar Editorial..' }}</h3>
+    <div class="dialogo-cuerpo">
+      <p *ngIf="errorModal()" class="error-message">{{ errorModal() }}</p>
+      <div class="fila"><label>Nombre:</label><input name="nombre" required [(ngModel)]="f.nombre" /></div>
+    </div>
+    <div class="dialogo-botones">
+      <button type="submit" class="btn-primario">{{ f.id ? 'Modificar' : 'Guardar' }}</button>
+      <button type="button" class="btn-secundario" (click)="cerrarModal()">Cancelar</button>
+    </div>
+  </form>
+</div>
+<app-confirm-dialog *ngIf="confirmacion() as c" [mensaje]="c.mensaje" [ocupado]="procesando()" (aceptar)="aceptarConfirmacion()" (cancelar)="cancelarConfirmacion()" />
