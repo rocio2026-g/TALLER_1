@@ -55,6 +55,8 @@ export class GestionTextos implements OnInit {
   errorModal = signal('');
   confirmacion = signal<{ mensaje: string; accion: () => Observable<unknown>; alTerminar: () => void } | null>(null);
   procesando = signal(false);
+  // Ícono V: datos para mostrar en diálogo de ver texto
+  infoTexto = signal<{ etiqueta: string; valor: string }[] | null>(null);
 
   ngOnInit(): void {
     this.cargarCombos();
@@ -161,6 +163,25 @@ export class GestionTextos implements OnInit {
     const tipoConDoc = item.tipos.find(t => t.docum);
     if (tipoConDoc) window.open(this.service.urlDocumento(item.codt, tipoConDoc.codtipo), '_blank');
   }
+
+  verTexto(item: TextosResponse) {
+    const autores = (item.autores || []).map(a => a.nombre).join(', ');
+    const tipos = (item.tipos || []).map(t => t.nombre).join(', ');
+    this.infoTexto.set([
+      { etiqueta: 'TÍTULO', valor: item.titulo },
+      { etiqueta: 'ÁREA', valor: item.area },
+      { etiqueta: 'EDITORIAL', valor: item.editorial },
+      { etiqueta: 'TIPOS', valor: tipos },
+      { etiqueta: 'AUTORES', valor: autores || '-' },
+      { etiqueta: 'ISBN', valor: item.isbn || '-' },
+      { etiqueta: 'EDICIÓN', valor: item.edicion ? String(item.edicion) : '-' },
+      { etiqueta: 'FECHA PUBLICACIÓN', valor: item.fechapub || '-' },
+      { etiqueta: 'ESTADO', valor: item.estado === 1 ? 'Activo' : 'Baja' },
+      { etiqueta: 'CÓDIGO', valor: String(item.codt) }
+    ]);
+  }
+
+  cerrarInfoTexto() { this.infoTexto.set(null); }
 
   guardar() {
     const f = this.formItem()!;

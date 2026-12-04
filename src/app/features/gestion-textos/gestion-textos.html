@@ -71,8 +71,8 @@
           <td><button type="button" class="btn-icono icono-baja" title="Dar de baja" [disabled]="i.estado !== 1" (click)="eliminar(i)"><i class="pe-7s-trash"></i></button></td>
           <td><button type="button" class="btn-icono" title="Habilitar" [disabled]="i.estado === 1" (click)="habilitar(i)"><i class="pe-7s-refresh"></i></button></td>
           <td>
-            <button type="button" class="btn-icono" title="Ver Documento" *ngIf="tieneDocumento(i)" (click)="verDocumento(i)"><i class="pe-7s-note2"></i></button>
-            <button type="button" class="btn-icono" title="Sin documento" disabled *ngIf="!tieneDocumento(i)"><i class="pe-7s-note2"></i></button>
+            <button type="button" class="btn-icono" title="Ver datos del texto" (click)="verTexto(i)"><i class="pe-7s-note2"></i></button>
+            <button type="button" class="btn-icono" title="Ver documento digital" *ngIf="tieneDocumento(i)" (click)="verDocumento(i)"><i class="pe-7s-note"></i></button>
           </td>
         </tr>
         <tr *ngIf="resultado() && !resultado()!.contenido.length"><td colspan="9" class="sin-dato">No hay textos registrados.</td></tr>
@@ -202,3 +202,17 @@
 </div>
 
 <app-confirm-dialog *ngIf="confirmacion() as c" [mensaje]="c.mensaje" [ocupado]="procesando()" (aceptar)="aceptarConfirmacion()" (cancelar)="cancelarConfirmacion()" />
+
+<div class="overlay-dialogo overlay-info" *ngIf="infoTexto()" (click)="cerrarInfoTexto()" (keydown.escape)="cerrarInfoTexto()">
+  <div class="dialogo dialogo-info" role="alertdialog" aria-modal="true" aria-labelledby="titulo-info" (click)="$event.stopPropagation()">
+    <h3 id="titulo-info" class="dialogo-titulo">Datos del Texto</h3>
+    <div class="dialogo-cuerpo">
+      <div *ngFor="let fila of infoTexto()" class="fila-info">
+        <strong>{{ fila.etiqueta }}:</strong> {{ fila.valor }}
+      </div>
+    </div>
+    <div class="dialogo-botones">
+      <button type="button" class="btn-primario" (click)="cerrarInfoTexto()">Aceptar</button>
+    </div>
+  </div>
+</div>

@@ -40,6 +40,8 @@
           <th>F. Fin</th>
           <th>Tipo Pres.</th>
           <th>Estado</th>
+          <th>V</th>
+          <th></th>
         </tr>
       </thead>
       <tbody>
@@ -58,9 +60,11 @@
             <i *ngIf="p.estado === 1" class="pe-7s-like2 icono-activo" title="Activo"></i>
             <i *ngIf="p.estado !== 1" class="pe-7s-like2 icono-baja" title="Anulado"></i>
           </td>
+          <td *ngIf="filtroEstado === 'devueltos'"><button type="button" class="btn-icono" title="Ver datos de la devolución" (click)="verDevolucion(p)"><i class="pe-7s-note2"></i></button></td>
+          <td *ngIf="filtroEstado === 'devueltos'"><button type="button" class="btn-icono icono-baja" title="Anular devolución" (click)="anularDevolucion(p, $event)"><i class="pe-7s-trash"></i></button></td>
         </tr>
         <tr *ngIf="resultado() && !resultado()!.contenido.length">
-          <td colspan="8" class="sin-dato">No hay préstamos registrados.</td>
+          <td colspan="10" class="sin-dato">No hay préstamos registrados.</td>
         </tr>
       </tbody>
     </table>
@@ -120,3 +124,17 @@
 </fieldset>
 
 <app-confirm-dialog *ngIf="confirmacion() as c" [mensaje]="c.mensaje" [ocupado]="procesando()" (aceptar)="aceptarConfirmacion()" (cancelar)="cancelarConfirmacion()" />
+
+<div class="overlay-dialogo overlay-info" *ngIf="infoDevolucion()" (click)="cerrarInfoDevolucion()" (keydown.escape)="cerrarInfoDevolucion()">
+  <div class="dialogo dialogo-info" role="alertdialog" aria-modal="true" aria-labelledby="titulo-info" (click)="$event.stopPropagation()">
+    <h3 id="titulo-info" class="dialogo-titulo">Datos de la Devolución</h3>
+    <div class="dialogo-cuerpo">
+      <div *ngFor="let fila of infoDevolucion()" class="fila-info">
+        <strong>{{ fila.etiqueta }}:</strong> {{ fila.valor }}
+      </div>
+    </div>
+    <div class="dialogo-botones">
+      <button type="button" class="btn-primario" (click)="cerrarInfoDevolucion()">Aceptar</button>
+    </div>
+  </div>
+</div>

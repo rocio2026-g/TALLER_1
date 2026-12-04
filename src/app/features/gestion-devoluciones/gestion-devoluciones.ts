@@ -35,6 +35,9 @@ export class GestionDevoluciones implements OnInit {
   prestamoSeleccionado: PrestamoResponse | null = null;
   ejemplaresSeleccionados: number[] = [];
 
+  // Ícono V: datos para mostrar en diálogo de ver devolución
+  infoDevolucion = signal<{ etiqueta: string; valor: string }[] | null>(null);
+
   confirmacion = signal<{ mensaje: string; accion: () => Observable<unknown>; alTerminar: () => void } | null>(null);
   procesando = signal(false);
 
@@ -81,6 +84,30 @@ export class GestionDevoluciones implements OnInit {
   seleccionarPrestamo(p: PrestamoResponse) {
     this.prestamoSeleccionado = p;
     this.ejemplaresSeleccionados = [];
+  }
+
+  verDevolucion(p: PrestamoResponse) {
+    this.infoDevolucion.set([
+      { etiqueta: 'Cod. Pres.', valor: String(p.codp) },
+      { etiqueta: 'Fecha', valor: p.fecha ? new Date(p.fecha).toLocaleDateString() : '-' },
+      { etiqueta: 'Estudiante', valor: `${p.persona} (${p.ci})` },
+      { etiqueta: 'F. Inicio', valor: p.fini ? new Date(p.fini).toLocaleDateString() : '-' },
+      { etiqueta: 'F. Fin', valor: p.ffin ? new Date(p.ffin).toLocaleDateString() : '-' },
+      { etiqueta: 'Tipo Pres.', valor: p.tipopres === 1 ? 'Domicilio' : 'Sala' },
+      { etiqueta: 'Estado', valor: p.estado === 1 ? 'Activo' : 'Anulado' },
+      { etiqueta: 'Ejemplares', valor: p.ejemplares?.length?.toString() || '0' }
+    ]);
+  }
+
+  cerrarInfoDevolucion() { this.infoDevolucion.set(null); }
+
+  anularDevolucion(p: PrestamoResponse, event: Event) {
+    event.stopPropagation();
+    this.confirmacion.set({
+      mensaje: `¿Seguro que desea anular la devolución Nro. ${p.codp}?`,
+      accion: () => this.service.anular(p.codp),
+      alTerminar: () => {}
+    });
   }
 
   toggleEjemplar(codinv: number, event: Event) {

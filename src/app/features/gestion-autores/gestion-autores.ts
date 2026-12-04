@@ -26,6 +26,8 @@ export class GestionAutores implements OnInit {
   // Formulario
   formItem = signal<{ id: number | null; nombre: string; ap: string; am: string; genero: string } | null>(null);
   errorModal = signal('');
+  // Ícono V: datos para mostrar en diálogo de ver autor
+  infoAutor = signal<{ etiqueta: string; valor: string }[] | null>(null);
   confirmacion = signal<{ mensaje: string; accion: () => Observable<unknown>; alTerminar: () => void } | null>(null);
   procesando = signal(false);
 
@@ -66,6 +68,16 @@ export class GestionAutores implements OnInit {
 
   eliminar(item: AutoresResponse) { this.confirmar('¿Seguro de eliminar el autor?', () => this.service.delete(item.coda)); }
   habilitar(item: AutoresResponse) { this.confirmar('¿Seguro de habilitar el autor?', () => this.service.habilitar(item.coda)); }
+  verAutor(item: AutoresResponse) {
+    this.infoAutor.set([
+      { etiqueta: 'Autor', valor: [item.ap, item.am, item.nombre].filter(Boolean).join(' ') },
+      { etiqueta: 'Género', valor: item.genero === 'M' ? 'Masculino' : 'Femenino' },
+      { etiqueta: 'Estado', valor: item.estado === 1 ? 'Activo' : 'Baja' },
+      { etiqueta: 'Código', valor: String(item.coda) }
+    ]);
+  }
+
+  cerrarInfoAutor() { this.infoAutor.set(null); }
 
   private confirmar(mensaje: string, peticion: () => Observable<unknown>, alTerminar: () => void = () => {}) {
     this.confirmacion.set({ mensaje, accion: peticion, alTerminar });

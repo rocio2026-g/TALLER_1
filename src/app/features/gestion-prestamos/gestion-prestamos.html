@@ -67,7 +67,7 @@
             </button>
           </td>
           <td>
-            <button type="button" class="btn-icono" title="Ver detalle" (click)="seleccionarPrestamo(p); $event.stopPropagation();">
+            <button type="button" class="btn-icono" title="Ver datos del préstamo" (click)="verPrestamo(p); $event.stopPropagation();">
               <i class="pe-7s-note2"></i>
             </button>
           </td>
@@ -224,3 +224,17 @@
   </form>
 </div>
 <app-confirm-dialog *ngIf="confirmacion() as c" [mensaje]="c.mensaje" [ocupado]="procesando()" (aceptar)="aceptarConfirmacion()" (cancelar)="cancelarConfirmacion()" />
+
+<div class="overlay-dialogo overlay-info" *ngIf="infoPrestamo()" (click)="cerrarInfoPrestamo()" (keydown.escape)="cerrarInfoPrestamo()">
+  <div class="dialogo dialogo-info" role="alertdialog" aria-modal="true" aria-labelledby="titulo-info" (click)="$event.stopPropagation()">
+    <h3 id="titulo-info" class="dialogo-titulo">Datos del Préstamo</h3>
+    <div class="dialogo-cuerpo">
+      <div *ngFor="let fila of infoPrestamo()" class="fila-info">
+        <strong>{{ fila.etiqueta }}:</strong> {{ fila.valor }}
+      </div>
+    </div>
+    <div class="dialogo-botones">
+      <button type="button" class="btn-primario" (click)="cerrarInfoPrestamo()">Aceptar</button>
+    </div>
+  </div>
+</div>

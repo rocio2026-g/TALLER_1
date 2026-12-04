@@ -25,13 +25,12 @@
       <thead>
         <tr>
           <th>#</th>
-          <th>Nro. Dev.</th>
+          <th>Cod.Dev.</th>
           <th>Fecha</th>
-          <th>Nro. Préstamo</th>
+          <th>Cod.Dev.</th>
           <th class="col-nombre">Estudiante</th>
-          <th>Recibido por</th>
           <th>Estado</th>
-          <th>B</th>
+          <th></th>
         </tr>
       </thead>
       <tbody>
@@ -41,21 +40,23 @@
           <td><input type="radio" name="devolucionRadio" [checked]="seleccionada?.codd === d.codd" /></td>
           <td>{{ d.codd }}</td>
           <td>{{ d.fecha | date:'dd/MM/yyyy' }}</td>
-          <td>{{ d.codp }}</td>
+          <td>{{ d.codd }}</td>
           <td class="col-nombre">{{ d.persona }} ({{ d.ci }})</td>
-          <td>{{ d.login }}</td>
           <td>
             <i *ngIf="d.estado === 1" class="pe-7s-like2 icono-activo" title="Activo"></i>
             <i *ngIf="d.estado !== 1" class="pe-7s-like2 icono-baja" title="Anulado"></i>
           </td>
           <td>
+            <button type="button" class="btn-icono" title="Marcar" (click)="seleccionar(d)">
+              <i class="pe-7s-like2"></i>
+            </button>
             <button type="button" class="btn-icono icono-baja" title="Anular devolución" [disabled]="d.estado !== 1" (click)="anular(d, $event)">
               <i class="pe-7s-trash"></i>
             </button>
           </td>
         </tr>
         <tr *ngIf="resultado() && !resultado()!.contenido.length">
-          <td colspan="8" class="sin-dato">No hay devoluciones registradas.</td>
+          <td colspan="7" class="sin-dato">No hay devoluciones registradas.</td>
         </tr>
       </tbody>
     </table>
@@ -71,7 +72,7 @@
   <hr class="separador" />
 
   <div style="text-align: center; margin-bottom: 16px;">
-    <h4 style="color: #5c2092; margin: 0;">DETALLE DE LA DEVOLUCIÓN:</h4>
+    <h4 style="color: #5c2092; margin: 0;">DETALLE DE DEVOLUCIONES:</h4>
   </div>
 
   <div class="table-scroll">

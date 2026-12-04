@@ -37,6 +37,9 @@ export class GestionPrestamos implements OnInit {
 
   prestamoSeleccionado: PrestamoResponse | null = null;
 
+  // Ícono V: datos para mostrar en diálogo de ver préstamo
+  infoPrestamo = signal<{ etiqueta: string; valor: string }[] | null>(null);
+
   formItem = signal<{
     ci: number | null;
     persona: PersonaCiResponse | null;
@@ -90,6 +93,21 @@ export class GestionPrestamos implements OnInit {
   seleccionarPrestamo(p: PrestamoResponse) {
     this.prestamoSeleccionado = p;
   }
+
+  verPrestamo(p: PrestamoResponse) {
+    this.infoPrestamo.set([
+      { etiqueta: 'Cod. Pres.', valor: String(p.codp) },
+      { etiqueta: 'Fecha', valor: p.fecha ? new Date(p.fecha).toLocaleDateString() : '-' },
+      { etiqueta: 'Estudiante', valor: `${p.persona} (${p.ci})` },
+      { etiqueta: 'F. Inicio', valor: p.fini ? new Date(p.fini).toLocaleDateString() : '-' },
+      { etiqueta: 'F. Fin', valor: p.ffin ? new Date(p.ffin).toLocaleDateString() : '-' },
+      { etiqueta: 'Tipo Pres.', valor: p.tipopres === 1 ? 'Domicilio' : 'Sala' },
+      { etiqueta: 'Estado', valor: p.estado === 1 ? 'Activo' : 'Anulado' },
+      { etiqueta: 'Ejemplares', valor: p.ejemplares?.length?.toString() || '0' }
+    ]);
+  }
+
+  cerrarInfoPrestamo() { this.infoPrestamo.set(null); }
 
   abrirNuevo() {
     this.errorModal.set('');
